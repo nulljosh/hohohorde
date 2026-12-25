@@ -63,7 +63,7 @@ void hh_tick(void) {
     case HH_CARDS: choose(G.offers); break;
     case HH_DOOR: choose(2); break;
     case HH_PAUSE: if ((G.pressed & (HH_A | HH_B)) || G.tap) G.scene = HH_PLAY; break;
-    default: if (G.card_t > 60 && ((G.pressed & HH_A) || G.tap)) { G.scene = HH_TITLE; G.card_t = 0; } break;
+    default: if (G.card_t > 40 && ((G.pressed & HH_A) || G.tap)) { G.sel = G.hero; G.scene = HH_PICK; G.card_t = 0; } break;
     }
     G.tap = 0;
 }

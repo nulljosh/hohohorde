@@ -17,7 +17,7 @@ struct tune { const u8 *n, *b; u8 bars, step, bpm; };       /* step: eighths und
 static const struct tune TUNE[4] = {{DECK, DECK_B, 32, 4, 150}, {REST_YE, REST_YE_B, 40, 4, 132}, {BELLS, BELLS_B, 16, 6, 176}, {JOY, JOY_B, 40, 4, 126}};
 
 struct voice { u32 ph, inc; int slide, vol, fall, wait; u8 wave; };
-static struct { int tune, at, left, eighth, unit, seed, chime; struct voice v[14]; int next, gap[Z_N]; } Y HH_DATA;
+static struct { int tune, at, left, eighth, unit, seed, chime, quiet; struct voice v[14]; int next, gap[Z_N]; } Y HH_DATA;
 enum { V_BOX, V_SOFT, V_PULSE, V_NOISE, V_BELL };
 
 static u32 pitch(int midi, int rate) { return ((NOTE[midi % 12] >> imax(0, 9 - midi / 12)) << 14) / (u32)rate << 14; }
@@ -26,14 +26,14 @@ static void play(int slot, u32 inc, int slide, int vol, int ms, int wave, int wa
     v->ph = 0; v->inc = inc; v->slide = slide; v->vol = vol << 12; v->fall = (vol << 12) / imax(1, ms * (rate / 100) / 10); v->wave = (u8)wave; v->wait = wait * (rate / 100) / 10;
 }
 static void effects(int rate) {
-    u32 s = SFX; SFX = 0;
+    u32 s = SFX; SFX = 0; Y.quiet++;
     for (int z = 0; z < Z_N; z++) { if (Y.gap[z]) Y.gap[z]--; if (!(s >> z & 1) || Y.gap[z]) continue; Y.gap[z] = z < 3 ? 2 : 1;
         #define P(m) pitch(m, rate)
-        static const u8 UP[8] = {84, 86, 88, 91, 93, 96, 98, 100};
+        static const u8 UP[14] = {72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98, 100, 103};      /* one after another climbs */
         switch (z) {
         case Z_HIT: play(-1, P(50), -(int)(P(50) / 3000), 260, 40, V_NOISE, 0, rate); break;
         case Z_KILL: play(-1, P(62), -(int)(P(62) / 4000), 420, 70, V_SOFT, 0, rate); break;
-        case Z_GEM: play(-1, P(UP[Y.chime++ & 7]), 0, 420, 130, V_BOX, 0, rate); break;
+        case Z_GEM: if (Y.quiet > 42) Y.chime = 0; Y.quiet = 0; play(-1, P(UP[imin(13, Y.chime++)]), 0, 420, 130, V_BOX, 0, rate); break;
         case Z_LEVEL: for (int i = 0; i < 4; i++) play(-1, P(72 + i * 4 + (i > 1) * -1 + (i > 2) * 2), 0, 1000, 420, V_BELL, i * 70, rate); break;
         case Z_HURT: play(-1, P(45), -(int)(P(45) / 6000), 1500, 170, V_PULSE, 0, rate); play(-1, P(60), 0, 900, 90, V_NOISE, 0, rate); break;
         case Z_LIT: for (int i = 0; i < 5; i++) { static const u8 C[5] = {60, 67, 72, 76, 84}; play(-1, P(C[i]), 0, 1200, 900, V_BELL, i * 55, rate); } break;

@@ -12,6 +12,9 @@ static void bit(int x, int y, int n, int col, int speed) {
     }
 }
 static void number(int x, int y, int n, int col) {
+    int busy = 0;
+    for (int i = 0; i < MAXPOP; i++) busy += G.pops[i].on;
+    if (busy > 9 && col != C_y) return;            /* in a crowd only the big ones are worth reading */
     struct pop *p = &G.pops[G.pop_at++ % MAXPOP];
     p->x = x + rnd_n(8 * FX) - 4 * FX; p->y = y - 8 * FX; p->n = (short)n; p->t = 34; p->col = (u8)col; p->on = 1;
 }
@@ -122,6 +125,11 @@ static void hurt(int dmg) {
     if (G.revive) {
         G.revive--; G.hp = G.maxhp / 2; G.safe = 150; say("THE SPARE LAMP CATCHES!"); G.flash = 14;
         ripple(G.hx, G.hy, 130, C_y, 2, 60);
+        return;
+    }
+    if (!G.stood) {                                /* once a night, the last hit does not land */
+        G.stood = 1; G.hp = imax(12, G.maxhp / 8); G.safe = 110; G.hold = 6; G.flash = 8; say("NOT YET.");
+        ripple(G.hx, G.hy, 90, C_i, 2, 30); sfx(Z_BOOM);
         return;
     }
     G.hp = 0; G.end_t = 1; sfx(Z_LOST); G.shake = 30; G.hold = 18;
@@ -310,6 +318,8 @@ static void light(int i) {
     h->lit = 1; h->snuffed = 0; h->glow = 0; h->prog = 0; G.lit++;
     ripple(h->x, h->y - 10 * FX, 150, C_y, 2, 30 + secs() / 6); ripple(h->x, h->y - 10 * FX, 110, C_c, 0, 0);
     bit(h->x, h->y - 14 * FX, 24, C_y, 60); G.shake = imax(G.shake, 10); G.flash = 8; sfx(Z_LIT);
+    G.hold = 6; G.calm = 200;                      /* the jackpot: every light in view, and room to breathe */
+    for (int j = 0; j < MAXG; j++) if (G.g[j].on && G.g[j].kind <= P_COMET && iabs(wdx(G.g[j].x, G.hx)) < 260 * FX && iabs(wdy(G.g[j].y, G.hy)) < 180 * FX) G.g[j].pull = 1;
     if (again) { say("LIT AGAIN!"); return; }
     heal(12);
     if (G.found < NPAL) {
@@ -553,7 +563,7 @@ static void crowd(void) {
 static void spawns(void) {
     int t = heat(), want = imin(MAXE - 40, 12 + t * 46 / 100 + G.lit * 3);
     if (G.boss) want = 60;
-    if (G.calm > 0) { G.calm--; return; }
+    if (G.calm > 0 && (--G.calm & 3)) return;
     if (G.elites < 3 && G.lit >= 3 * (G.elites + 1) && secs() >= 95 + 100 * G.elites && !G.boss) {     /* one for every three houses */
         int x, y; edge_of_view(&x, &y);
         if (add(K_DRIFT + G.elites, x, y) >= 0) { say(ELITE[G.elites]); G.elites++; sfx(Z_BOSS); G.shake = 20; }
@@ -601,7 +611,7 @@ static void deal(void) {
 }
 static void take(int n) {
     int i = G.offer[n];
-    G.pending--; G.scene = HH_PLAY; G.safe = imax(G.safe, 30);
+    G.pending--; G.scene = HH_PLAY; G.safe = imax(G.safe, 60);
     if (i >= I_N) { heal(30); return; }
     G.lv[i]++;
     if (i < I_WEAPONS && G.lv[i] == 6) { say(ITEM[i].best); G.flash = 14; ripple(G.hx, G.hy, 120, C_y, 2, 60); sfx(Z_LIT); }
@@ -625,11 +635,13 @@ static void begin(int hero) {
     zero(&G, sizeof G);
     G.best = keep[0]; G.wins = keep[1]; G.nights = keep[2] + 1; G.sound_off = keep[3]; G.seen = keep[4]; G.vw = keep[5]; G.vh = keep[6]; G.bot = keep[7]; G.tick = keep[8];
     G.seed = seed; G.held = G.was = held; G.dirty = 1;
-    G.hero = hero; G.hx = 1024 * FX; G.hy = 552 * FX; G.maxhp = G.hp = HERO[hero].hp; G.level = 1; G.aim = 64; G.lv[HERO[hero].weapon] = 1;
+    G.hero = hero; G.hx = 1140 * FX; G.hy = 520 * FX; G.maxhp = G.hp = HERO[hero].hp; G.level = 1; G.aim = 64; G.lv[HERO[hero].weapon] = 1;
     G.camx = G.hx; G.camy = G.hy; G.flock_cd = 45 * HZ; G.pickup_cd = 14 * HZ; G.sled_cd = 50 * HZ; G.calm = 90; G.safe = 90; G.doing = -1; G.street_id = -1;
     for (int i = 0; i < TRAIL; i++) { G.trail[i][0] = G.hx; G.trail[i][1] = G.hy; }
     for (int i = 0; i < 3; i++) G.fam_cd[i] = i * 12;
     build_town();
+    G.h[6].x = 1236 * FX; G.h[6].task = T_HOLD; G.h[6].need = 170;            /* the first house is close, and only asks you to stand there */
+    for (int i = 0; i < 12; i++) { int j = add(K_SNOWLING, G.hx - (90 + i % 4 * 14) * FX, G.hy + (i / 4 * 22 - 22 + i % 2 * 8) * FX); if (j >= 0) G.e[j].hp = 5; }
     G.scene = HH_PLAY; say("LIGHT TWELVE HOUSES");
 }
 static void walk(void) {

@@ -101,7 +101,7 @@ static struct game {
     int camx, camy, shake, hold, slow, flash, dark;
     char toast[44], task[44], street[20];
     int toast_t, street_t, street_id, hint;
-    int fade, end_t, pop_at, bot_way;
+    int fade, end_t, pop_at, bot_way, stood, npop;
     /* kept between nights */
     int best, wins, nights, sound_off, seen;
 } G HH_DATA;

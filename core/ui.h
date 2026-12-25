@@ -115,7 +115,7 @@ static void ending(void) {
     n = put_num(t, 0, 44, G.lit); n = put_str(t, n, 44, "/12 HOUSES   "); n = put_num(t, n, 44, G.kills); n = put_str(t, n, 44, " KNOCKED DOWN"); centre(G.vw / 2, y + 66, t, C_TT);
     n = put_str(t, 0, 44, "LEVEL "); n = put_num(t, n, 44, G.level); n = put_str(t, n, 44, "   "); n = put_num(t, n, 44, secs() / 60); n = put_str(t, n, 44, secs() % 60 < 10 ? ":0" : ":"); put_num(t, n, 44, secs() % 60); centre(G.vw / 2, y + 79, t, C_TT);
     n = put_str(t, 0, 44, "BEST NIGHT "); put_num(t, n, 44, G.best); centre(G.vw / 2, y + 96, t, C_y);
-    if (G.card_t > 60 && G.tick & 32) centre(G.vw / 2, y + 118, "AGAIN?", C_i);
+    if (G.card_t > 40 && G.tick & 32) centre(G.vw / 2, y + 118, "AGAIN?", C_i);
 }
 static void title(void) {
     int s = G.vw < 236 ? S_wordmark2 : S_wordmark, y = G.vh / 5, base = G.vh - 40, gap = 22, n = 9, len = n * gap;

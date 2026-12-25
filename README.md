@@ -6,7 +6,7 @@
 
 It is Christmas Eve in Gastown and every window is dark. Light twelve houses before midnight, because that is when the Snuffer comes.
 
-![A lit house and a crowd of gingerbread men](docs/play.png)
+![The hero lights a house while gingerbread men and snowmen close in](docs/play.gif)
 
 A survivors game made out of all our other games. Your weapons go off by themselves and you choose where to stand. Every house you light joins in: its windows fire back, its street lamps come on, and an animal comes out to sing behind you.
 
