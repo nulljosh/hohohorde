@@ -9,7 +9,7 @@
 
 static BOOL has(const char *a) { return [NSProcessInfo.processInfo.arguments containsObject:@(a)]; }
 
-@interface GameView : UIView { double last, owed; int w, h, s, lit, hp, frames; AudioQueueRef queue; CALayer *pic; UIImpactFeedbackGenerator *thud; CADisplayLink *link; UITouch *finger; double slowest, began; }
+@interface GameView : UIView { double last, owed; int w, h, s, lit, hp, frames, ticks; AudioQueueRef queue; CALayer *pic; UIImpactFeedbackGenerator *thud; CADisplayLink *link; UITouch *finger; double slowest, began; }
 - (void)rest;
 - (void)wake;
 - (void)point:(CGPoint)p down:(int)down;
@@ -66,7 +66,7 @@ static void more_sound(void *u, AudioQueueRef q, AudioQueueBufferRef b) {
     if (!w) { last = now; return; }
     owed = MIN(owed + (now - last) * 60, 5); last = now;
     if (fabs(owed - 1) < 0.1) owed = 1;                     /* a 60 Hz screen gets one tick a frame, never none and then two */
-    while (owed >= 1) { hh_keys(pad); hh_tick(); owed--; ran = YES; }
+    while (owed >= 1) { hh_keys(pad); hh_tick(); owed--; ticks++; ran = YES; }
     if (!ran) return;
     CGColorSpaceRef c = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
     CGDataProviderRef d = CGDataProviderCreateWithCFData((__bridge CFDataRef)[NSData dataWithBytes:hh_frame() length:(NSUInteger)(w * h * 4)]);
@@ -87,7 +87,9 @@ static void more_sound(void *u, AudioQueueRef q, AudioQueueBufferRef b) {
 - (void)touchesCancelled:(NSSet<UITouch *> *)t withEvent:(UIEvent *)e { [self touchesEnded:t withEvent:e]; }
 
 /* Title, hero, walk, pause, back, then away and home again: each by touch, each looked at. */
-- (void)after:(double)sec do:(void (^)(void))b { dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(sec * NSEC_PER_SEC)), dispatch_get_main_queue(), b); }
+/* seconds of the game, not of the clock: a slow simulator runs fewer ticks a second, and a tap must last at least one */
+- (void)at:(int)tick do:(void (^)(void))b { if (ticks >= tick) b(); else dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 60), dispatch_get_main_queue(), ^{ [self at:tick do:b]; }); }
+- (void)after:(double)sec do:(void (^)(void))b { [self at:ticks + (int)(sec * 60) do:b]; }
 - (void)tap:(CGPoint)p { [self point:p down:1]; [self after:0.08 do:^{ [self point:p down:0]; }]; }
 - (void)expect:(int)scene as:(const char *)what { int is = hh_look(HH_SCENE); printf("%s %s (scene %d)\n", is == scene ? "ok" : "FAIL", what, is); fflush(stdout); if (is != scene) exit(1); }
 - (void)fingers {
