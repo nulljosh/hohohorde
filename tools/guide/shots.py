@@ -20,7 +20,7 @@ for i, x in enumerate(script):
         words = part.split()
         while words:                      # never wider than the picture
             line = words.pop(0)
-            while words and len(line) + 1 + len(words[0]) <= 34:
+            while words and len(line) + 1 + len(words[0]) <= 30:
                 line += " " + words.pop(0)
             if lines and len(lines[-1]) + len(line) < 24 and lines[-1][-1] in ",.":
                 lines[-1] += " " + line

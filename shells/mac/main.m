@@ -4,6 +4,7 @@
 #import <AudioToolbox/AudioToolbox.h>
 #import <GameController/GameController.h>
 #include "hohohorde.h"
+#include "../check.h"
 
 @interface GameView : NSView { unsigned held, tapped; double last, owed; int w, h; AudioQueueRef queue; }
 @end
@@ -80,10 +81,7 @@ static unsigned bit_of(unsigned short k) {
 @end
 int main(int c, const char **v) {
     if (c > 1 && !strcmp(v[1], "--check")) {
-        hh_boot(9); hh_size(480, 270); hh_bot(1); unsigned all = 0;
-        for (int i = 0; i < 3600; i++) { hh_tick(); if (i % 60 == 0) { hh_frame(); all = all * 31 + hh_hash(); } }
-        printf("%s %08x\n", hh_look(HH_KILLS) > 0 ? "PASS" : "FAIL", all);
-        return hh_look(HH_KILLS) <= 0;
+        return self_check();
     }
     @autoreleasepool {
         NSApplication *a = NSApplication.sharedApplication; App *d = [App new]; a.delegate = d; a.activationPolicy = NSApplicationActivationPolicyRegular;

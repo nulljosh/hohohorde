@@ -35,8 +35,8 @@ static void px(int x, int y, u32 c) { if (x >= 0 && y >= 0 && x < W && y < H) OU
 static void big(int x, int y, const char *s, int c, int k) {
     for (; *s; s++) { const u8 *g = HH_FONT[(*s - 32) & 63]; for (int b = 0; b < 7 * k; b++) for (int a = 0; a < g[0] * k; a++) if (g[1 + b / k] >> (a / k) & 1) px(x + a, y + b, rgb(c)); x += (g[0] + 1) * k; }
 }
-static void caption(const char *s, int y, int c) {
-    int k = wide(s) * 2 > W - 20 ? 1 : 2, x = (W - wide(s) * k) / 2;
+static void caption(const char *s, int y, int c, int room) {
+    int k = wide(s) * 2 > room - 12 ? 1 : 2, x = (room - wide(s) * k) / 2;
     for (int b = -2; b < 4; b++) for (int a = -2; a < 3; a++) if (a || b) big(x + a, y + b, s, C_k, k);
     big(x, y, s, c, k);
 }
@@ -104,7 +104,7 @@ static void shot(char *line) {
         if (nc) {
             int span = vn ? imin(len, vn / 735) : len, k = 0, acc = 0;
             for (k = 0; k < nc - 1; k++) { acc += (int)strlen(caps[k]) + 4; if (f < acc * span / total) break; }
-            caption(caps[k], strchr(flags, 'f') ? H - 40 : H - 62, strchr(flags, 'f') ? C_i : C_y);
+            caption(caps[k], strchr(flags, 'f') ? H - 40 : H - 62, strchr(flags, 'f') ? C_i : C_y, strchr(flags, 'f') ? W - 88 : W);
         }
         one_frame(v, strchr(flags, 'd') != 0, strchr(flags, 'o') && f > len - 60 ? (len - f) * 256 / 60 : strchr(flags, 'i') && f < 30 ? f * 256 / 30 : 256);
         f++;

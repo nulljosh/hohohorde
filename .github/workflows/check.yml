@@ -1,28 +1,53 @@
 name: check
-on: { push: { branches: [main] }, pull_request: {} }
+on: { push: { branches: [main], tags: ["v*"] }, pull_request: {}, workflow_dispatch: {} }
 concurrency: { group: "check-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: write }
 jobs:
   play:
     strategy:
       fail-fast: false
-      matrix: { os: [ubuntu-24.04, windows-2025, macos-15] }
+      matrix:
+        include:
+          - { os: ubuntu-24.04, app: linux }
+          - { os: windows-2025, app: windows }
+          - { os: macos-15, app: mac }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 12
+    defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
       - name: Play twenty nights with no window
-        shell: bash
         run: |
           mkdir -p build out
           clang -std=c99 -O2 -Icore tools/check.c -o build/check
           build/check 20 | tee out/log.txt
-          grep PICTURE out/log.txt | tr -d '\r' > out/${{ matrix.os }}.txt
+          grep PICTURE out/log.txt | tr -d '\r' > out/${{ matrix.app }}.txt
+      - name: Build the app and check it
+        run: |
+          case ${{ matrix.app }} in
+          linux)
+            sudo apt-get update -q && sudo apt-get install -yq libsdl2-dev
+            mkdir hohohorde && cc -std=gnu99 -O2 -Icore shells/sdl/main.c core/hohohorde.c $(sdl2-config --cflags --libs) -o hohohorde/hohohorde
+            cp LICENSE hohohorde/ && hohohorde/hohohorde --check | tee app.txt && tar czf out/HoHoHorde-linux.tar.gz hohohorde ;;
+          windows)
+            clang -std=c99 -O2 -Icore shells/win/main.c core/hohohorde.c -lgdi32 -luser32 -lwinmm -Wl,-subsystem:windows -o out/HoHoHorde.exe
+            clang -std=c99 -O2 -Icore shells/win/main.c core/hohohorde.c -lgdi32 -luser32 -lwinmm -Wl,-subsystem:console -Wl,-entry:WinMainCRTStartup -o build/console.exe
+            build/console.exe --check | tr -d '\r' | tee app.txt ;;
+          mac)
+            sh tools/mac.sh | tee app.txt
+            ditto -c -k --keepParent "build/Ho Ho Horde.app" out/HoHoHorde-mac.zip ;;
+          esac
+          grep "PASS APP" app.txt >> out/${{ matrix.app }}.txt
       - uses: actions/upload-artifact@v4
-        with: { name: "picture-${{ matrix.os }}", path: "out/${{ matrix.os }}.txt" }
+        with: { name: "${{ matrix.app }}", path: out }
   same:
     needs: play
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
         with: { path: got, merge-multiple: true }
-      - run: cat got/*.txt; test "$(cat got/*.txt | sort -u | wc -l)" = 1
+      - name: Every machine drew the same pictures
+        run: for k in PICTURE APP; do grep -h $k got/linux.txt got/windows.txt got/mac.txt; test "$(grep -h $k got/linux.txt got/windows.txt got/mac.txt | sort -u | wc -l)" = 1; done
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --generate-notes got/HoHoHorde.exe got/HoHoHorde-linux.tar.gz
+        env: { GH_TOKEN: "${{ github.token }}" }
