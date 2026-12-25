@@ -10,7 +10,7 @@ jobs:
         include:
           - { os: ubuntu-24.04, app: linux }
           - { os: windows-2025, app: windows }
-          - { os: macos-15, app: mac }
+          - { os: macos-15-intel, app: mac }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     defaults: { run: { shell: bash } }
