@@ -45,17 +45,19 @@ enum { I_SNOWBALL, I_HOLLY, I_HEARTH, I_SPARKLER, I_CANE, I_CHESTNUT, I_BELL, I_
 enum { K_FLURRY, K_SNOWLING, K_COAL, K_GINGER, K_PUDDING, K_NUT, K_DRIFT, K_FRUITCAKE, K_WREATH, K_SNUFFER, K_N };
 enum { P_SPARK, P_STAR, P_COMET, P_COCOA, P_MISTLETOE, P_CRACKER, P_GIFT, P_SLED, P_BAUBLE, P_PRESENT, P_BELL };
 enum { T_HOLD, T_FETCH, T_BELLS };
+enum { E_FEAST, E_MIGHT, E_HASTE, E_SPEED, E_GUARD, E_REACH, E_LEARN, E_REVIVE, E_LAMPS, E_WARM, E_PALS, E_CHOIR, E_SLEDS, E_SHUTTER, E_COCOA, E_N };
+enum { Z_HIT, Z_KILL, Z_GEM, Z_LEVEL, Z_HURT, Z_LIT, Z_BELL, Z_THROW, Z_BOOM, Z_PICK, Z_BOSS, Z_STEAM, Z_LOST, Z_WIN, Z_SNUFF, Z_UI, Z_SLED, Z_N };
 enum { SH_SNOW, SH_FIRE, SH_GLOW, SH_NOTE, SH_ZAP };
 enum { B_IN, B_WALK, B_SNUFF, B_FROST, B_WARN, B_CHARGE, B_CALL, B_DEAD };
 
-struct enemy { int x, y, kx, ky, hp, dx, dy; short flash, bite, daze, cd, t, drift; u8 kind, on, face, big; };
+struct enemy { int x, y, kx, ky, hp, dx, dy; short flash, bite, daze, cd, cd2, t; u8 kind, on, face, big; };
 struct shot { int x, y, vx, vy; short dmg, life, last; u8 kind, pierce, on, spin; };
 struct gem { int x, y; short worth, t; u8 kind, on, pull, slot; };
 struct part { int x, y, vx, vy; u8 life, max, col, kind; };
 struct pop { int x, y; short n, t; u8 col, on; };
 struct cane { int x, y, vx, vy; short t, dmg; u8 on, back; };
 struct nut { int x, y, sx, sy; short t, r, dmg; u8 on; };
-struct ring { int x, y; short r, max; u8 col, on, thick, kind; };
+struct ring { int x, y; short r, max, dmg; u8 col, on, thick, kind; };
 struct house { int x, y; short prog, need, cd, glow, t, wave; u8 art, lit, task, on, snuffed, quick, hard, armour; int px[4], py[4]; u8 got[4]; };
 struct pal { int x, y; short cd; u8 kind, found, face, order; };
 struct prop { short x, y; u8 kind, owner; };
@@ -94,15 +96,18 @@ static struct game {
     /* choices */
     u8 offer[3];
     int offers, sel, door, card_t;
-    int perk_rate, perk_reach, perk_warm, perk_pals, perk_choir, perk_might, perk_haste, perk_guard, perk_speed, perk_lamps, perk_sleds, perk_shutter;
+    u8 perk[E_N];
     /* how it feels */
     int camx, camy, shake, hold, slow, flash, dark;
     char toast[44], task[44], street[20];
     int toast_t, street_t, street_id, hint;
-    int fade, end_t;
+    int fade, end_t, pop_at, bot_way;
     /* kept between nights */
     int best, wins, nights, sound_off, seen;
 } G HH_DATA;
+
+static u32 SFX HH_DATA;      /* sounds asked for since the synth last looked, one bit each */
+static void sfx(int z) { SFX |= 1u << z; }
 
 static const short SINQ[65] = {0,101,201,301,401,501,601,700,799,897,995,1092,1189,1285,1380,1474,1567,1660,1751,1842,1931,2019,2106,2191,2276,2359,2440,2520,2598,2675,2751,2824,2896,2967,3035,3102,3166,3229,3290,3349,3406,3461,3513,3564,3612,3659,3703,3745,3784,3822,3857,3889,3920,3948,3973,3996,4017,4036,4052,4065,4076,4085,4091,4095,4096};
 static const u8 ATAN[33] = {0,1,3,4,5,6,8,9,10,11,12,13,15,16,17,18,19,20,21,22,23,24,25,25,26,27,28,29,29,30,31,31,32};
