@@ -308,6 +308,9 @@ static void draw_house(int i, int x, int y) {
         circle(x + w / 4 + t / 9 + (isin(t * 3 + k * 40) >> 11), y - 6 - HH_FRAME[f].h - t / 4, 1 + t / 40, D_NIGHT + (t < 70 ? C_SS : C_s), t > 90 ? 1 : 2, t > 100 ? 2 : 0);
     }
 }
+#ifndef HH_BARE
+#define HH_BARE 0                       /* 1: the town with nothing marked on it, for the page's footer */
+#endif
 static void draw_task(int i, int x, int y) {                    /* the ring on the step */
     struct house *h = &G.h[i];
     int need = h->snuffed || G.boss ? 110 : 36, n = 40;
@@ -357,7 +360,7 @@ static void world(void) {
         for (int i = 0; i < NHOUSE; i++) if (!G.h[i].lit) {
             struct house *h = &G.h[i];
             int x = sx(h->x), y = sy(h->y);
-            if (x > -30 && x < G.vw + 30 && y > -30 && y < G.vh + 30) draw_task(i, x, y);
+            if (x > -30 && x < G.vw + 30 && y > -30 && y < G.vh + 30 && !HH_BARE) draw_task(i, x, y);
         }
         for (int i = 0; i < MAXG; i++) if (G.g[i].on) {
             static const short ART_OF[11] = {S_spark, S_star, S_comet, S_cocoa, S_mistletoe, S_cracker, S_gift, S_sled, S_bauble, S_gift, S_bell};

@@ -21,26 +21,47 @@ kbd{font:600 14px ui-monospace,Menlo,monospace;background:#1a2550;border:1px sol
 video{display:block;width:100%;aspect-ratio:16/9;background:#1a2550;border-radius:10px;margin:8px 0 12px}
 .wide{max-width:1040px;margin:0 auto;padding:56px 24px 0}
 .wide h2{margin-top:0}
-footer{border-top:1px solid #1a2550;padding:24px;text-align:center;font-size:14px}
-footer a{margin:0 10px}
+footer{margin-top:96px;background:#121938;overflow:hidden}
+.story{max-width:1080px;margin:0 auto;padding:72px 24px 56px;display:flex;align-items:center;gap:32px}
+.story img{flex:none;border-radius:16px}
+.story h2{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:0 0 8px}
+.story p{margin:0;text-wrap:balance}
+.dir{max-width:1080px;margin:0 auto;padding:0 24px 40px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.dir h3{font-size:20px;line-height:32px;color:#ffdf70}
+.dir a{display:block;padding:10px 0;color:#d2def5;font-size:15px;line-height:24px;text-decoration:none}
+.dir a:hover{color:#fff}
+.meta{margin:0;padding:24px;border-top:1px solid #2a3f86;text-align:center;font-size:14px;line-height:20px;text-wrap:balance}
+.meta span{color:#ff5a4d}
+.carol canvas{image-rendering:pixelated;touch-action:auto;height:auto}
+@media(max-width:600px){footer{margin-top:64px}.story{padding:48px 20px 32px;gap:20px}.story img{width:64px;height:64px}.dir{padding:0 20px 24px;gap:12px}.dir h3{font-size:18px}.dir a{font-size:14px}}
 </style>
 </head>
 <body>
 <div id="stage"><canvas id="game" tabindex="0" aria-label="Ho Ho Horde, the game. Arrow keys to move, Enter to choose."></canvas></div>
-<section class="wide"><h2>The trailer</h2><video controls preload="none" playsinline poster="film/trailer.jpg" src="film/trailer.mp4"></video></section>
+<section class="wide" id="trailer"><h2>The trailer</h2><video controls preload="none" playsinline poster="film/trailer.jpg" src="film/trailer.mp4"></video></section>
 <section class="wide"><h2>Let's play</h2><p>The new lamplighter's first shift, start to finish, in their own words.</p><video controls preload="none" playsinline poster="film/letsplay.jpg" src="film/letsplay.mp4"></video></section>
 <main>
 <h1>The lamplighter is missing. You have his lamp.</h1>
 <p>It is Christmas Eve in Gastown and every window is dark. Things left out in the snow have got up and started walking. Light twelve houses before midnight, because that is when the Snuffer comes.</p>
 <p>Your weapons go off by themselves. You choose where to stand. Every house you light joins in: its windows fire back, its street lamps come on, and somebody comes out to sing with you.</p>
-<h2>How to play</h2>
+<h2 id="how">How to play</h2>
 <p>Move with <kbd>W A S D</kbd>, the arrows, a game pad, or a finger anywhere on the screen. Choose with <kbd>Enter</kbd> or <kbd>1 2 3</kbd>. <kbd>P</kbd> pauses and <kbd>M</kbd> turns the sound off.</p>
 <h2>All of our games, in one night</h2>
 <p>Knock, and behind every door is a different one of our games: Bricks, Snake, Toroid, Hamurapi, Joshémon, Mirage, Ringtails, Vancouver Vice, Keyrate, Coda, Patois and Gastown. You get about fifteen seconds. Win and the house lights.</p>
 <p>Between doors it is Lantern Jack: you walk, your weapons do the rest, and the crowd that gathered while you were inside is still there.</p>
 </main>
-<footer><a href="https://github.com/nulljosh/hohohorde">Source</a><a href="https://scold.jaybulb.com">Scold</a><a href="/privacy">Privacy</a></footer>
+<footer>
+  <div class="story"><img src="icon.svg" alt="" width="88" height="88" loading="lazy"><div><h2>And to all a good night.</h2><p>Twelve houses, one lamp, and one more voice in the carol at every door.</p></div></div>
+  <nav class="dir" aria-label="Footer">
+    <div><h3>Play</h3><a href="#stage">In your browser</a><a href="https://github.com/nulljosh/hohohorde/releases/latest">Download</a><a href="#trailer">Trailer</a><a href="#how">How to play</a></div>
+    <div><h3>Inside</h3><a href="https://github.com/nulljosh/hohohorde">Source</a><a href="https://github.com/nulljosh/hohohorde/releases">What&rsquo;s new</a><a href="https://github.com/nulljosh/hohohorde/issues">Report a problem</a></div>
+    <div><h3>Project</h3><a href="https://scold.jaybulb.com">Scold, the studio</a><a href="https://lanternjack.jaybulb.com">Lantern Jack</a><a href="/privacy">Privacy</a><a href="https://jaybulb.com">Jaybulb</a></div>
+  </nav>
+  <p class="meta">Ho Ho Horde v0.1.0 &middot; Apache License 2.0 &middot; &copy; 2026 Joshua Trommel &middot; Made with <span>&hearts;</span> in Vancouver, BC</p>
+  <div class="carol" aria-hidden="true"><canvas></canvas></div>
+</footer>
 <script>window.HH_BUILD = '60d7cdb1148'</script>
+<script type="module" src="carol.js"></script>
 <script type="module">
 import { play } from './game.js';
 const q = new URLSearchParams(location.search);
