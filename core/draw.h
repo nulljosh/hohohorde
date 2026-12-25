@@ -31,7 +31,7 @@ static const u32 NIGHT[5][5] = {
     {0x182656, 0x203470, 0x2b4789, 0x3f62a8, 0x6a8fd0},
     {0x101c44, 0x162a5c, 0x1f3c74, 0x305592, 0x5480b8},
     {0x0a1632, 0x0f2347, 0x17355c, 0x26567c, 0x4588a6},
-    {0x4b62a8, 0x7189c8, 0x9fb4e2, 0xf7bfb0, 0xffecd2},
+    {0x5a74b8, 0x86a0d8, 0xb0c6ee, 0xd3e2fb, 0xffe9d6},
 };
 static const u32 WARM[5] = {0x6a4350, 0x97604e, 0xcc8f5a, 0xf0c078, 0xffe6b0};
 static const short LEVEL[4] = {0, 96, 176, 236};
@@ -321,10 +321,10 @@ static void draw_task(int i, int x, int y) {                    /* the ring on t
 static void draw_enemy(int i, int x, int y) {
     struct enemy *e = &G.e[i];
     const struct kind *k = &KIND[e->kind];
-    int n = (e->t >> (e->kind == K_FLURRY ? 3 : 4)) & 1, how = e->flash > 2 ? -1 : in_light(x, y), hop = 0;
+    int n = (e->t >> (e->kind == K_FLURRY ? 3 : 4)) & 1, white = e->flash > (e->kind < K_DRIFT ? 2 : 11), how = white ? -1 : in_light(x, y), hop = 0;
     if (e->kind == K_FLURRY) hop = 6 + (isin(e->t * 4) >> 11);
     if (e->kind == K_COAL) hop = (e->t & 31) < 18 ? isin((e->t & 31) * 7) >> 9 : 0;
-    if (e->kind == K_SNUFFER) { how = e->flash > 2 ? -1 : D_RAW; if (G.boss_state == B_IN) hop = imax(0, 110 - G.boss_t); if (G.boss_state == B_WARN) x += (G.tick & 2) - 1; }
+    if (e->kind == K_SNUFFER) { how = white ? -1 : D_RAW; if (G.boss_state == B_IN) hop = imax(0, 110 - G.boss_t); if (G.boss_state == B_WARN) x += (G.tick & 2) - 1; }
     shadow(k->shadow, x, y);
     feet(k->art, n, x, y + 2 - hop, e->face, how, 0);
     if (e->daze) for (int s = 0; s < 3; s++) { int a = G.tick * 5 + s * 85; dot(x + icos(a) * 7 / 4096, y - k->r * 2 - 6 + isin(a) * 3 / 4096, C_y); }

@@ -1,0 +1,17 @@
+# seed hero event n offset length flags|captions|voice. One bar of the carol is 61 ticks.
+8 0 start 1 30 184 i|CHRISTMAS EVE. / EVERY WINDOW IS DARK.|
+8 0 lit 1 -70 184 -|LIGHT TWELVE HOUSES.|
+3 3 second 70 0 123 -|THINGS IN THE SNOW GOT UP.|
+8 0 pick 0 60 153 -||
+3 1 best 1 40 123 -|YOUR WEAPONS WORK ALONE.|
+8 2 best 2 60 123 -|YOU CHOOSE WHERE TO STAND.|
+8 0 lit 7 -40 184 -|THE TOWN SINGS BEHIND YOU.|
+8 0 elite 1 60 123 -|BEAT THE BIG ONES.|
+8 0 caught 1 -70 123 -|KEEP THEM.|
+1 4 sled 3 -6 184 -|TAKE THE SLED.|
+19 0 second 500 0 184 -|THREE HUNDRED OF THEM.|
+8 0 boss 1 40 245 -|AND AT MIDNIGHT, HIM.|
+4 3 ice 5 0 123 -|HIS FROST GROWS.|
+8 0 snuff 1 60 123 -|HE PUTS YOUR LIGHTS OUT.|
+8 0 won 1 -60 184 -|BRING BACK THE MORNING.|
+8 0 title 0 1500 307 o|PLAY IT FREE, RIGHT NOW. / HOHOHORDE.JAYBULB.COM|

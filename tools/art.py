@@ -1477,6 +1477,22 @@ def main():
     frames, size = emit()
     ico = icon()
     (ROOT / "icon.svg").write_text(svg(ico, 1024, 832, 186))
+    if "--icns" in sys.argv:      # the Mac icon: the same picture with round corners and room round it
+        d = Path(sys.argv[sys.argv.index("--icns") + 1])
+        d.mkdir(parents=True, exist_ok=True)
+        for size in (16, 32, 128, 256, 512):
+            for k in (1, 2):
+                n = size * k
+                body = n * 13 / 16
+                off, r = (n - body) / 2, body * .225
+
+                def at(x, y):
+                    a, b = x + .5 - off, y + .5 - off
+                    if not (0 <= a < body and 0 <= b < body):
+                        return 0, 0, 0, 0
+                    dx, dy = max(r - a, a - body + r, 0), max(r - b, b - body + r, 0)
+                    return (*RGB[ico.px[int(a * 64 / body), int(b * 64 / body)]], 255) if dx * dx + dy * dy <= r * r else (0, 0, 0, 0)
+                png(d / f"icon_{size}x{size}{'@2x' if k == 2 else ''}.png", n, n, at)
     if "--preview" in sys.argv:
         d = Path(sys.argv[sys.argv.index("--preview") + 1])
         d.mkdir(parents=True, exist_ok=True)

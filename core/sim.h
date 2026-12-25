@@ -101,7 +101,8 @@ static void hit(int i, int dmg, int dx, int dy, int push) {   /* dx, dy out of 4
     int big = rnd_n(100) < 7;
     if (big) dmg *= 2;
     if (dmg < 1) dmg = 1;
-    e->hp -= dmg; e->flash = 5;
+    e->hp -= dmg;
+    if (e->kind < K_DRIFT) e->flash = 5; else if (!e->flash) e->flash = 14;      /* big ones blink, or they would be white all night */
     if (e->kind >= K_DRIFT) push /= e->kind == K_SNUFFER ? 12 : 5;
     e->kx += dx * push / 4096; e->ky += dy * push / 4096;
     number(e->x, e->y - KIND[e->kind].r * FX, dmg, big ? C_y : C_i);
@@ -449,7 +450,7 @@ static void boss_arrives(void) {
     int i, x, y;
     for (i = 0; i < MAXE; i++) if (G.e[i].on && G.e[i].kind < K_DRIFT) { G.e[i].on = 0; G.crowd--; bit(G.e[i].x, G.e[i].y, 1, C_i, 20); }
     edge_of_view(&x, &y);
-    i = add(K_SNUFFER, x, G.hy - G.vh / 3 * FX);
+    i = add(K_SNUFFER, x, G.hy - G.vh / 5 * FX);
     if (i < 0) return;
     G.e[i].x = G.hx; G.e[i].hp = G.boss_max = 9000 + 420 * G.level + 500 * (NHOUSE - G.lit); G.boss = i + 1; G.boss_state = B_IN; G.boss_t = 0;
     G.shake = 40; G.dark = 60; say("THE SNUFFER"); sfx(Z_BOSS);

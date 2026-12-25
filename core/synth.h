@@ -51,8 +51,10 @@ static void effects(int rate) {
         }
     }
 }
+static int LOCK HH_DATA;                       /* films hold one tune through every cut: its number plus one */
 static void next_eighth(int rate) {
     int want = G.scene == HH_TITLE || G.scene == HH_PICK ? 0 : G.boss_state == B_DEAD ? 3 : G.boss ? 2 : 1, joined = want == 1 ? G.lit : 12;
+    if (LOCK) { want = LOCK - 1; joined = 12; }
     if (want != Y.tune) { Y.tune = want; Y.at = Y.left = Y.eighth = 0; }
     const struct tune *t = &TUNE[Y.tune];
     Y.unit = rate * 30 / t->bpm;
