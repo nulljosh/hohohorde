@@ -67,7 +67,7 @@ static struct game {
     int scene, tick, t, bot, dirty;
     u32 seed, held, was, pressed;
     int stick_x, stick_y, touch_x, touch_y, touch_on, touch_was, touch_ox, touch_oy, tap, tap_x, tap_y;
-    int vw, vh;
+    int vw, vh, it, ib, il, ir;             /* the picture, and what a notch or a home bar covers of it */
     /* the one you play */
     int hx, hy, hvx, hvy, aim, hero, hp, maxhp, hurt, walk, flip, sled, safe, revive;
     int level, xp, pending, kills, glow_got;

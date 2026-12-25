@@ -1,0 +1,40 @@
+name: ios
+# The iPhone and iPad app: built for the store (not signed, the certificate stays on Joshua's Mac), then played on simulators.
+on:
+  push: { branches: [main], paths: ["core/**", "shells/ios/**", "shells/check.h", "tools/ios.sh", "tools/art.py", ".github/workflows/ios.yml"] }
+  workflow_dispatch: { inputs: { build: { description: "Build number", default: "1" } } }
+concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode 26
+        run: X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); echo "DEVELOPER_DIR=$X/Contents/Developer" >> "$GITHUB_ENV"; DEVELOPER_DIR=$X/Contents/Developer xcodebuild -version
+      - name: The app for the store
+        env: { BUILD: "${{ inputs.build || '1' }}" }
+        run: sh tools/ios.sh && mkdir -p out && (cd build/ios && ditto -c -k --keepParent Payload ../../out/iOS.zip) && plutil -p build/ios/Payload/HoHoHorde.app/Info.plist | grep DT
+      - uses: actions/upload-artifact@v4
+        with: { name: store-iOS, path: out }
+      - name: The app for the simulators
+        run: sh tools/ios.sh sim
+      - name: Play it on an iPhone and an iPad
+        run: |
+          mkdir -p shots; ID=com.jaybulb.hohohorde; xcrun simctl list devices available | grep -E "iPhone|iPad|-- iOS"
+          pick() { xcrun simctl list devices available | grep -E "$1" | tail -1 | grep -oE "[0-9A-F-]{36}"; }
+          for d in "phone:iPhone.*Pro Max" "pad:iPad Pro 13"; do
+            n=${d%%:*}; u=$(pick "${d#*:}"); echo "== $n $u"; xcrun simctl boot $u; xcrun simctl bootstatus $u -b | tail -1
+            xcrun simctl install $u build/ios/Payload/HoHoHorde.app
+            xcrun simctl launch --console-pty $u $ID --check | tr -d '\r' | tee -a app.txt
+            xcrun simctl io $u screenshot shots/$n-home.png
+            xcrun simctl launch --console-pty $u $ID --finger | tr -d '\r' | tee $n-finger.txt; grep "PASS FINGER" $n-finger.txt
+            xcrun simctl launch $u $ID; sleep 5; xcrun simctl io $u screenshot shots/$n-title.png; xcrun simctl terminate $u $ID
+            (xcrun simctl launch --console-pty $u $ID --bot > $n-bot.txt 2>&1 &) ; for i in 1 2 3 4 5 6 7 8; do sleep 7; xcrun simctl io $u screenshot shots/$n-play$i.png; done; xcrun simctl terminate $u $ID; cat $n-bot.txt
+            xcrun simctl launch $u $ID --bot --wide; for i in 1 2 3; do sleep 8; xcrun simctl io $u screenshot shots/$n-wide$i.png; done; xcrun simctl shutdown $u
+          done
+          test "$(grep -c 'PASS APP 8418485f' app.txt)" = 2
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled()"
+        with: { name: shots, path: shots }

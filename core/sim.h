@@ -617,10 +617,10 @@ static void open_door(int side) {
 /* --- One tick --- */
 
 static void begin(int hero) {
-    int keep[] = {G.best, G.wins, G.nights, G.sound_off, G.seen, G.vw, G.vh, G.bot, G.tick};
+    int keep[] = {G.best, G.wins, G.nights, G.sound_off, G.seen, G.vw, G.vh, G.bot, G.tick, G.it, G.ib, G.il, G.ir};
     u32 seed = G.seed, held = G.held;
     zero(&G, sizeof G);
-    G.best = keep[0]; G.wins = keep[1]; G.nights = keep[2] + 1; G.sound_off = keep[3]; G.seen = keep[4]; G.vw = keep[5]; G.vh = keep[6]; G.bot = keep[7]; G.tick = keep[8];
+    G.best = keep[0]; G.wins = keep[1]; G.nights = keep[2] + 1; G.sound_off = keep[3]; G.seen = keep[4]; G.vw = keep[5]; G.vh = keep[6]; G.bot = keep[7]; G.tick = keep[8]; G.it = keep[9]; G.ib = keep[10]; G.il = keep[11]; G.ir = keep[12];
     G.seed = seed; G.held = G.was = held; G.dirty = 1;
     G.hero = hero; G.hx = 1140 * FX; G.hy = 520 * FX; G.maxhp = G.hp = HERO[hero].hp; G.level = 1; G.aim = 64; G.lv[HERO[hero].weapon] = 1;
     G.camx = G.hx; G.camy = G.hy; G.flock_cd = 45 * HZ; G.pickup_cd = 14 * HZ; G.sled_cd = 50 * HZ; G.calm = 90; G.safe = 90; G.doing = -1; G.street_id = -1;

@@ -16,6 +16,7 @@ enum { HH_TITLE, HH_PICK, HH_PLAY, HH_CARDS, HH_DOOR, HH_PAUSE, HH_LOST, HH_DAWN
 
 void hh_boot(unsigned seed);
 void hh_size(int w, int h);                 /* the picture, in art pixels */
+void hh_safe(int top, int bottom, int left, int right); /* art pixels a notch or a home bar covers; none unless a phone says so */
 void hh_keys(unsigned held);                /* which buttons are down now */
 void hh_stick(int x, int y);                /* a game pad, -256 to 256 each way */
 void hh_touch(int x, int y, int down);      /* a finger or the mouse, in art pixels */

@@ -37,6 +37,7 @@ static void choose(int n) {                     /* three ways to choose: arrows 
 
 void hh_boot(unsigned seed) { zero(&G, sizeof G); G.seed = seed ? seed : 1; G.vw = 480; G.vh = 270; G.camx = 1024 * FX; G.camy = 500 * FX; for (int i = 0; i < 8; i++) rnd(); build_town(); town_again(); }
 void hh_size(int w, int h) { G.vw = iclamp(w, 120, HH_MAXW); G.vh = iclamp(h, 120, HH_MAXH); }
+void hh_safe(int t, int b, int l, int r) { G.it = iclamp(t, 0, 60); G.ib = iclamp(b, 0, 60); G.il = iclamp(l, 0, 60); G.ir = iclamp(r, 0, 60); }
 void hh_keys(unsigned held) { G.held = held; }
 void hh_stick(int x, int y) { G.stick_x = iclamp(x, -256, 256); G.stick_y = iclamp(y, -256, 256); }
 void hh_touch(int x, int y, int down) {
@@ -59,7 +60,7 @@ void hh_tick(void) {
     switch (G.scene) {
     case HH_TITLE: if ((G.pressed & HH_A) || G.tap) { G.scene = HH_PICK; G.card_t = 0; sfx(Z_UI); } break;
     case HH_PICK: choose(NHERO); break;
-    case HH_PLAY: if ((G.pressed & HH_B) || (G.tap && G.tap_x > G.vw - 26 && G.tap_y < 28)) { G.scene = HH_PAUSE; G.card_t = 0; break; } night(); break;
+    case HH_PLAY: if ((G.pressed & HH_B) || (G.tap && G.tap_x > G.vw - G.ir - 26 && G.tap_y < G.it + 28)) { G.scene = HH_PAUSE; G.card_t = 0; break; } night(); break;
     case HH_GAME: behind_the_door(); break;
     case HH_CARDS: choose(G.offers); break;
     case HH_DOOR: choose(2); break;

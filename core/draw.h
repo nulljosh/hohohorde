@@ -144,7 +144,7 @@ static void inked(int x, int y, const char *s, int c) {
 }
 static void centre(int x, int y, const char *s, int c) { inked(x - wide(s) / 2, y, s, c); }
 /* Words broken over lines at spaces. Returns the lines used. */
-static int wrapped(int x, int y, int w, const char *s, int c, int ink) {
+static int wrapped(int x, int y, int w, const char *s, int c, int ink) {   /* ink: 1 outlined, 0 plain, 2 plain and from the left */
     char line[64]; int n = 0;
     while (*s) {
         int k = 0, cut = 0;
@@ -152,7 +152,7 @@ static int wrapped(int x, int y, int w, const char *s, int c, int ink) {
         if (!cut) cut = imax(1, k);
         for (k = 0; k < cut; k++) line[k] = s[k];
         line[cut] = 0;
-        if (ink) centre(x, y + n * 10, line, c); else words(x - wide(line) / 2, y + n * 10, line, c);
+        if (ink == 1) centre(x, y + n * 10, line, c); else words(ink ? x : x - wide(line) / 2, y + n * 10, line, c);
         n++; s += cut;
         while (*s == ' ') s++;
     }

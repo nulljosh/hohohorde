@@ -1391,7 +1391,7 @@ def png(path, w, h, at, scale=1):
 
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
-    Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w * scale, h * scale, 8, 6, 0, 0, 0))
+    Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w * scale, h * scale, 8, 6 if len(at(0, 0)) == 4 else 2, 0, 0, 0))
                            + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
 
 
@@ -1493,6 +1493,8 @@ def main():
                     dx, dy = max(r - a, a - body + r, 0), max(r - b, b - body + r, 0)
                     return (*RGB[ico.px[int(a * 64 / body), int(b * 64 / body)]], 255) if dx * dx + dy * dy <= r * r else (0, 0, 0, 0)
                 png(d / f"icon_{size}x{size}{'@2x' if k == 2 else ''}.png", n, n, at)
+    if "--ios" in sys.argv:       # the iPhone icon: edge to edge, Apple rounds it
+        png(Path(sys.argv[sys.argv.index("--ios") + 1]), 1024, 1024, lambda x, y: RGB[ico.px[x // 16, y // 16]])   # the store refuses an icon with see-through
     if "--preview" in sys.argv:
         d = Path(sys.argv[sys.argv.index("--preview") + 1])
         d.mkdir(parents=True, exist_ok=True)
