@@ -6,12 +6,12 @@
 
 It is Christmas Eve in Gastown and every window is dark. Light twelve houses before midnight, because that is when the Snuffer comes.
 
-![The hero lights a house while gingerbread men and snowmen close in](docs/play.gif)
+![The hero lights a house, then plays Vancouver Vice, Snake, Joshémon and more behind the doors](docs/play.gif)
 
 A survivors game made out of all our other games. Your weapons go off by themselves and you choose where to stand. Every house you light joins in: its windows fire back, its street lamps come on, and an animal comes out to sing behind you.
 
 - Five heroes, eight weapons, eight things that make them better, eight best versions to find.
-- Twelve houses, each with a job at the door and a choice behind it.
+- Twelve doors, and behind each one fifteen seconds of a different game: Bricks, Snake, Toroid, Hamurapi, Joshémon, Mirage, Ringtails, Vancouver Vice, Keyrate, Coda, Patois and Gastown.
 - Three big ones to beat and then keep.
 - A boss whose frost spreads by Conway's Game of Life. Lit houses melt it.
 - Old carols on a music box that fills in as the town lights up.
@@ -27,6 +27,7 @@ The whole game is one C file with no libraries, no floats and no allocation, so 
 ```sh
 python3 tools/art.py                                  # draw the sprites
 cc -O2 -Icore tools/check.c -o build/check && build/check   # play ten nights with no window
+cc -O2 -Icore tools/doors.c -o build/doors && build/doors   # play the game behind every door
 sh tools/web.sh                                       # build the browser version (needs uv)
 ```
 
