@@ -26,7 +26,7 @@ static void tell_n(const char *s, unsigned v, int base) {
     tell(s); jt_write(1, b + l, (unsigned)(16 - l));
 }
 
-/* The largest whole art pixel that keeps the picture at least 150 tall, and never more than the core can hold. */
+/* Whole art pixels only: as small as the core can hold, then bigger while 320 by 240 of them still fit. */
 static void fit(void) {
     int dw = (int)(win.pitch / 4), k = dw / (int)win.width, dh = (int)win.height * k;
     zoom = 1;
