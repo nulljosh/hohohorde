@@ -1,0 +1,4 @@
+wrangler.toml
+.wrangler
+.assetsignore
+.DS_Store

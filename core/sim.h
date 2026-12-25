@@ -23,10 +23,10 @@ static void ripple(int x, int y, int max, int col, int kind, int dmg) {
     }
 }
 static void drop(int x, int y, int kind, int worth) {
-    int s = -1;
-    for (int i = 0; i < MAXG; i++) if (!G.g[i].on) { s = i; break; }
+    int s = -1, cap = kind <= P_COMET ? 150 : MAXG;          /* past 150 on the ground, light joins light */
+    for (int i = 0; i < cap; i++) if (!G.g[i].on) { s = i; break; }
     if (s < 0) {                              /* full: the light goes into one that is already down */
-        if (kind <= P_COMET) { s = rnd_n(MAXG); if (G.g[s].kind <= P_COMET) { G.g[s].worth += (short)worth; return; } }
+        if (kind <= P_COMET) { s = rnd_n(cap); if (G.g[s].kind <= P_COMET) { G.g[s].worth += (short)worth; return; } }
         s = 0;
     }
     struct gem *g = &G.g[s];
@@ -280,9 +280,9 @@ static void shutter_out(int *x, int *y, int r) {   /* keep out of the houses */
     int col = (*x / FX) / 512, row;
     for (row = 0; row < 3; row++) {
         struct house *h = &G.h[row * 4 + col];
-        int dx = wdx(*x, h->x) / FX, dy = wdy(*y, h->y) / FX, half = HH_FRAME[HH_FIRST[h->art]].w / 2 - 1 + r;
-        if (dx <= -half || dx >= half || dy <= -30 - r || dy >= -8) continue;
-        int out = half - iabs(dx), down = -8 - dy, up = dy + 30 + r;
+        int dx = wdx(*x, h->x) / FX, dy = wdy(*y, h->y) / FX, half = HH_FRAME[HH_FIRST[h->art]].w / 2 - 1 + r, deep = HH_FRAME[HH_FIRST[h->art]].h - 8;
+        if (dx <= -half || dx >= half || dy <= -deep - r || dy >= -5) continue;
+        int out = half - iabs(dx), down = -5 - dy, up = dy + deep + r;
         if (down <= out && down <= up) *y += down * FX; else if (up < out) *y -= up * FX; else *x += dx < 0 ? -out * FX : out * FX;
         *x &= WWF - 1; *y &= WHF - 1;
     }
@@ -315,10 +315,6 @@ static void light(int i) {
     if (G.found < NPAL) {
         struct pal *p = &G.pals[G.found++];
         p->found = 1; p->x = h->x; p->y = h->y; p->cd = (short)(40 + G.found * 13); G.order++;
-    }
-    if (G.lit % 3 == 0 && G.elites < 3) {
-        int x, y; edge_of_view(&x, &y);
-        if (add(K_DRIFT + G.elites, x, y) >= 0) { say(ELITE[G.elites]); G.elites++; sfx(Z_BOSS); G.shake = 20; }
     }
     G.scene = HH_DOOR; G.door = i; G.sel = 0; G.card_t = 0;
 }
@@ -558,6 +554,10 @@ static void spawns(void) {
     int t = heat(), want = imin(MAXE - 40, 12 + t * 46 / 100 + G.lit * 3);
     if (G.boss) want = 60;
     if (G.calm > 0) { G.calm--; return; }
+    if (G.elites < 3 && G.lit >= 3 * (G.elites + 1) && secs() >= 95 + 100 * G.elites && !G.boss) {     /* one for every three houses */
+        int x, y; edge_of_view(&x, &y);
+        if (add(K_DRIFT + G.elites, x, y) >= 0) { say(ELITE[G.elites]); G.elites++; sfx(Z_BOSS); G.shake = 20; }
+    }
     if (--G.spawn_cd <= 0) {
         G.spawn_cd = 18;
         for (int n = 2 + t / 45; n > 0 && G.crowd < want; n--) {

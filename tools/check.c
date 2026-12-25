@@ -47,6 +47,15 @@ int main(int c, char **v) {
     want(a == sum_state(), "the same seed gives the same night");
     u8 kept[64]; int n = hh_save(kept), best = G.best; hh_boot(5); hh_load(kept, n);
     want(best > 0 && G.best == best, "the best night is kept");
+    /* The same pictures everywhere: CI compares this line between machines. */
+    u32 all = 0;
+    hh_boot(9); hh_size(480, 270); hh_bot(1);
+    for (int i = 0; i < 60 * 60 * 6; i++) { hh_tick(); if (i % 120 == 0) { hh_frame(); all = all * 31 + hh_hash(); } }
+    static short snd[735]; for (int i = 0; i < 900; i++) { hh_tick(); hh_sound(snd, 735, 44100); for (int k = 0; k < 735; k++) all = all * 31 + (u16)snd[k]; }
+    t0 = clock(); for (int i = 0; i < 300; i++) { hh_tick(); hh_frame(); }
+    s = (double)(clock() - t0) / CLOCKS_PER_SEC * 1000 / 300;
+    printf("%.2f ms a frame\n", s); want(s < 8, "a frame takes under 8 ms, half of what there is");
+    printf("PICTURE %08x\n", all);
     printf(fails ? "FAILED\n" : "ALL PASS\n");
     return fails != 0;
 }

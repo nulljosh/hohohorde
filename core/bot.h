@@ -41,6 +41,8 @@ static void bot_play(void) {
         gx = h->x; gy = h->y;
         if (h->task == T_HOLD || h->snuffed) stay = bd < 14;
         else if (h->prog < 3) { int kd = 1 << 20; for (int k = 0; k < 3; k++) if (!h->got[k]) { int d = far(G.hx, G.hy, h->px[k], h->py[k]); if (d < kd) { kd = d; gx = h->px[k]; gy = h->py[k]; } } }
+        int away = wdy(G.hy, h->y) / FX, side = wdx(G.hx, h->x) / FX;                /* the door is round the front */
+        if (away < -6 && away > -90 && iabs(side) < 46 && iabs(wdx(gx, h->x)) < 40 * FX) { gx = h->x + (side < 0 ? -60 : 60) * FX; gy = away < -50 ? G.hy : h->y; }
     } else if (G.boss) { gx = G.e[G.boss - 1].x; gy = G.e[G.boss - 1].y; stay = far(gx, gy, G.hx, G.hy) < 80; }
     int kd = 1 << 20;                                       /* light and presents on the way */
     for (int i = 0; i < MAXG; i++) if (G.g[i].on && !G.g[i].pull) {

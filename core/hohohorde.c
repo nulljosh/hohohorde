@@ -6,3 +6,6 @@
 #include "sim.h"
 #include "bot.h"
 #include "menu.h"
+#include "draw.h"
+#include "ui.h"
+#include "synth.h"

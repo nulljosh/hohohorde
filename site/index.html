@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ho Ho Horde</title>
+<meta name="description" content="Light twelve houses before midnight. A free Christmas survivors game that runs right here.">
+<meta name="theme-color" content="#0c1024">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;margin:0}
+html{background:#0c1024;color:#f4faff;font:17px/1.5 -apple-system,system-ui,sans-serif}
+#stage{height:100vh;height:100svh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;outline:0;-webkit-user-select:none;user-select:none}
+main{max-width:720px;margin:0 auto;padding:64px 24px}
+h1{font-size:34px;line-height:1.15;margin-bottom:16px}
+h2{font-size:22px;margin:40px 0 8px}
+p{color:#d2def5;margin-bottom:12px}
+a{color:#ffdf70}
+kbd{font:600 14px ui-monospace,Menlo,monospace;background:#1a2550;border:1px solid #2a3f86;border-radius:5px;padding:2px 7px}
+footer{border-top:1px solid #1a2550;padding:24px;text-align:center;font-size:14px}
+footer a{margin:0 10px}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game" tabindex="0" aria-label="Ho Ho Horde, the game. Arrow keys to move, Enter to choose."></canvas></div>
+<main>
+<h1>The lamplighter is missing. You have his lamp.</h1>
+<p>It is Christmas Eve in Gastown and every window is dark. Things left out in the snow have got up and started walking. Light twelve houses before midnight, because that is when the Snuffer comes.</p>
+<p>Your weapons go off by themselves. You choose where to stand. Every house you light joins in: its windows fire back, its street lamps come on, and somebody comes out to sing with you.</p>
+<h2>How to play</h2>
+<p>Move with <kbd>W A S D</kbd>, the arrows, a game pad, or a finger anywhere on the screen. Choose with <kbd>Enter</kbd> or <kbd>1 2 3</kbd>. <kbd>P</kbd> pauses and <kbd>M</kbd> turns the sound off.</p>
+<h2>All of our games, in one night</h2>
+<p>The streets are from Vancouver Vice and the Steam Clock is from Gastown. The animals behind you came from Ringtails. Lantern Jack taught us the crowd, Joshémon the catching, and Toroid the town that wraps round on itself.</p>
+</main>
+<footer><a href="https://github.com/nulljosh/hohohorde">Source</a><a href="https://scold.jaybulb.com">Scold</a><a href="/privacy">Privacy</a></footer>
+<script>window.HH_BUILD = '0.1.0'</script>
+<script type="module">
+import { play } from './game.js';
+const q = new URLSearchParams(location.search);
+window.game = await play(document.getElementById('game'), { bot: q.has('bot'), seed: q.has('seed') ? +q.get('seed') : undefined });
+</script>
+</body>
+</html>

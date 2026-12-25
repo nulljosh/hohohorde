@@ -1,5 +1,6 @@
 /* menu.h: the screens round the night, and the calls a shell makes. */
 
+static void town_again(void);          /* draw.h: lay the trees out again */
 static int tall(void) { return G.vw < 330; }
 /* Where choice i of n sits, so a finger and the drawing agree. */
 static void slot(int i, int n, int *x, int *y, int *w, int *h) {
@@ -31,10 +32,10 @@ static void choose(int n) {                     /* three ways to choose: arrows 
     if (G.tap && over(n, G.scene) >= 0) go = over(n, G.scene);
     if (go < 0) return;
     sfx(Z_UI);
-    if (G.scene == HH_CARDS) take(go); else if (G.scene == HH_DOOR) open_door(go); else begin(go);
+    if (G.scene == HH_CARDS) take(go); else if (G.scene == HH_DOOR) open_door(go); else { begin(go); town_again(); }
 }
 
-void hh_boot(unsigned seed) { zero(&G, sizeof G); G.seed = seed ? seed : 1; G.vw = 480; G.vh = 270; G.camx = 1024 * FX; G.camy = 500 * FX; for (int i = 0; i < 8; i++) rnd(); }
+void hh_boot(unsigned seed) { zero(&G, sizeof G); G.seed = seed ? seed : 1; G.vw = 480; G.vh = 270; G.camx = 1024 * FX; G.camy = 500 * FX; for (int i = 0; i < 8; i++) rnd(); build_town(); town_again(); }
 void hh_size(int w, int h) { G.vw = iclamp(w, 120, HH_MAXW); G.vh = iclamp(h, 120, HH_MAXH); }
 void hh_keys(unsigned held) { G.held = held; }
 void hh_stick(int x, int y) { G.stick_x = iclamp(x, -256, 256); G.stick_y = iclamp(y, -256, 256); }
@@ -58,7 +59,7 @@ void hh_tick(void) {
     switch (G.scene) {
     case HH_TITLE: if ((G.pressed & HH_A) || G.tap) { G.scene = HH_PICK; G.card_t = 0; sfx(Z_UI); } break;
     case HH_PICK: choose(NHERO); break;
-    case HH_PLAY: if (G.pressed & HH_B) { G.scene = HH_PAUSE; G.card_t = 0; break; } night(); break;
+    case HH_PLAY: if ((G.pressed & HH_B) || (G.tap && G.tap_x > G.vw - 26 && G.tap_y < 28)) { G.scene = HH_PAUSE; G.card_t = 0; break; } night(); break;
     case HH_CARDS: choose(G.offers); break;
     case HH_DOOR: choose(2); break;
     case HH_PAUSE: if ((G.pressed & (HH_A | HH_B)) || G.tap) G.scene = HH_PLAY; break;
