@@ -310,13 +310,13 @@ static void draw_house(int i, int x, int y) {
 }
 static void draw_task(int i, int x, int y) {                    /* the ring on the step */
     struct house *h = &G.h[i];
-    int need = h->snuffed ? 110 : h->need, hold = h->task == T_HOLD || h->snuffed, n = 40;
+    int need = h->snuffed || G.boss ? 110 : 36, n = 40;
     for (int k = 0; k < n; k++) {
         int a = k * 256 / n - 64, on = h->prog * n > k * need, r = 17 + ((G.tick / 8) & 1);
         int px = x + icos(a) * r / 4096, py = y + isin(a) * r / 8192;
         if (on) { dot(px, py, C_y); dot(px, py - 1, C_c); dot(px + 1, py, C_a); } else if (k & 1) dot(px, py, C_a);
     }
-    if (hold && h->prog) { box(x - 13, y - 34, 26, 5, C_k); box(x - 12, y - 33, 24 * h->prog / need, 3, C_y); }
+    if (h->prog) { box(x - 13, y - 34, 26, 5, C_k); box(x - 12, y - 33, 24 * h->prog / need, 3, C_y); }
 }
 static void draw_enemy(int i, int x, int y) {
     struct enemy *e = &G.e[i];
@@ -358,12 +358,6 @@ static void world(void) {
             struct house *h = &G.h[i];
             int x = sx(h->x), y = sy(h->y);
             if (x > -30 && x < G.vw + 30 && y > -30 && y < G.vh + 30) draw_task(i, x, y);
-            if (h->task != T_HOLD && !h->snuffed && far(G.hx, G.hy, h->x, h->y) < 260) for (int k = 0; k < 3; k++) if (!h->got[k]) {
-                int px = sx(h->px[k]), py = sy(h->py[k]); u8 s[5];
-                wrap_slots(k + i, s); shadow(S_shadow_s, px, py);
-                mid(h->task == T_FETCH ? S_gift : S_bell, 0, px, py - 7 - ((G.tick + k * 9) / 16 & 1), D_RAW, s);
-                circle(px, py - 6, 10 + (G.tick / 8 & 3), C_a, 1, 2);
-            }
         }
         for (int i = 0; i < MAXG; i++) if (G.g[i].on) {
             static const short ART_OF[11] = {S_spark, S_star, S_comet, S_cocoa, S_mistletoe, S_cracker, S_gift, S_sled, S_bauble, S_gift, S_bell};

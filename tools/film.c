@@ -12,8 +12,9 @@
 #define W 480
 #define H 270
 #define RATE 44100
-enum { E_START, E_LIT, E_ELITE, E_CAUGHT, E_SLED, E_BEST, E_BOSS, E_SNUFF, E_ICE, E_WON, E_LOST, E_SECOND, E_CARDS, E_DOOR, E_TITLE, E_PICK, E_ALL };
-static const char *const EV[E_ALL] = {"start", "lit", "elite", "caught", "sled", "best", "boss", "snuff", "ice", "won", "lost", "second", "cards", "door", "title", "pick"};
+enum { E_START, E_LIT, E_ELITE, E_CAUGHT, E_SLED, E_BEST, E_BOSS, E_SNUFF, E_ICE, E_WON, E_LOST, E_SECOND, E_CARDS, E_DOOR, E_TITLE, E_PICK, E_GAME, E_ALL = E_GAME + NHOUSE };
+static const char *const EV[E_ALL] = {"start", "lit", "elite", "caught", "sled", "best", "boss", "snuff", "ice", "won", "lost", "second", "cards", "door", "title", "pick",
+    "bricks", "snake", "toroid", "hamurapi", "joshemon", "mirage", "ringtails", "vice", "keyrate", "coda", "patois", "gastown"};
 static int seen[E_ALL], prev[E_ALL];
 static FILE *pic, *snd; static long samples;
 
@@ -23,7 +24,7 @@ static void watch(void) {       /* counts things as they happen */
     int now[E_ALL] = {0};
     now[E_LIT] = G.lit; now[E_ELITE] = G.elites; now[E_CAUGHT] = G.nfam; now[E_SLED] = G.sled > 0; now[E_BEST] = best_count(); now[E_BOSS] = G.boss > 0;
     now[E_SNUFF] = G.boss && G.boss_state == B_SNUFF; now[E_ICE] = G.frost_n > 30; now[E_WON] = G.boss_state == B_DEAD; now[E_LOST] = G.end_t && G.boss_state != B_DEAD;
-    now[E_CARDS] = G.scene == HH_CARDS; now[E_DOOR] = G.scene == HH_DOOR;
+    now[E_CARDS] = G.scene == HH_CARDS; now[E_DOOR] = G.scene == HH_DOOR; if (G.scene == HH_GAME) now[E_GAME + G.m.id] = 1;
     for (int i = 0; i < E_ALL; i++) { if (now[i] > prev[i]) seen[i]++; prev[i] = now[i]; }
     seen[E_SECOND] = secs(); seen[E_START] = 1;
 }
@@ -105,7 +106,7 @@ static void shot(char *line) {
         if (nc) {
             int span = vn ? imin(len, vn / 735) : len, k = 0, acc = 0;
             for (k = 0; k < nc - 1; k++) { acc += (int)strlen(caps[k]) + 4; if (f < acc * span / total) break; }
-            caption(caps[k], strchr(flags, 'f') ? H - 32 : H - 62, strchr(flags, 'f') ? C_i : C_y, strchr(flags, 'f') ? W - 88 : W);
+            caption(caps[k], strchr(flags, 'f') ? H - 32 : G.scene == HH_GAME ? H - 46 : H - 62, strchr(flags, 'f') ? C_i : C_y, strchr(flags, 'f') ? W - 88 : W);
         }
         one_frame(v, strchr(flags, 'd') != 0, strchr(flags, 'o') && f > len - 60 ? (len - f) * 256 / 60 : strchr(flags, 'i') && f < 30 ? f * 256 / 30 : 256);
         f++;
@@ -124,7 +125,7 @@ int main(int c, char **v) {
         for (int s = atoi(v[3]); s <= atoi(v[4]); s++) {
             int last[E_ALL] = {0};
             start((u32)s, atoi(v[2])); printf("seed %d:", s);
-            while (!over_now() && G.tick < 90000) { hh_tick(); watch(); for (int e = 1; e < E_CARDS; e++) if (e != E_SECOND && seen[e] > last[e]) { last[e] = seen[e]; if (e != E_SNUFF || seen[e] < 2) printf(" %s%d@%d", EV[e], seen[e], secs()); } }
+            while (!over_now() && G.tick < 90000) { hh_tick(); watch(); for (int e = 1; e < E_ALL; e++) if (e != E_SECOND && e != E_CARDS && e != E_DOOR && seen[e] > last[e]) { last[e] = seen[e]; if (e != E_SNUFF || seen[e] < 2) printf(" %s%d@%d", EV[e], seen[e], secs()); } }
             printf(" | %s hp %d first pals %s %s\n", G.scene == HH_DAWN ? "WON" : "LOST", G.hp, PALNAME[G.pals[0].kind], PALNAME[G.pals[1].kind]);
         }
         return 0;

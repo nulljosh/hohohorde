@@ -44,7 +44,7 @@ enum { I_SNOWBALL, I_HOLLY, I_HEARTH, I_SPARKLER, I_CANE, I_CHESTNUT, I_BELL, I_
        I_MITTENS = I_WEAPONS, I_COCOA, I_BOOTS, I_SCARF, I_MISTLETOE, I_TINSEL, I_COAT, I_STOCKING, I_N };
 enum { K_FLURRY, K_SNOWLING, K_COAL, K_GINGER, K_PUDDING, K_NUT, K_DRIFT, K_FRUITCAKE, K_WREATH, K_SNUFFER, K_N };
 enum { P_SPARK, P_STAR, P_COMET, P_COCOA, P_MISTLETOE, P_CRACKER, P_GIFT, P_SLED, P_BAUBLE, P_PRESENT, P_BELL };
-enum { T_HOLD, T_FETCH, T_BELLS };
+enum { M_BRICKS, M_SNAKE, M_TOROID, M_HAMURAPI, M_JOSHEMON, M_MIRAGE, M_RINGTAILS, M_VICE, M_KEYRATE, M_CODA, M_PATOIS, M_GASTOWN };      /* the game behind each door */
 enum { E_FEAST, E_MIGHT, E_HASTE, E_SPEED, E_GUARD, E_REACH, E_LEARN, E_REVIVE, E_LAMPS, E_WARM, E_PALS, E_CHOIR, E_SLEDS, E_SHUTTER, E_COCOA, E_N };
 enum { Z_HIT, Z_KILL, Z_GEM, Z_LEVEL, Z_HURT, Z_LIT, Z_BELL, Z_THROW, Z_BOOM, Z_PICK, Z_BOSS, Z_STEAM, Z_LOST, Z_WIN, Z_SNUFF, Z_UI, Z_SLED, Z_N };
 enum { SH_SNOW, SH_FIRE, SH_GLOW, SH_NOTE, SH_ZAP };
@@ -58,7 +58,8 @@ struct pop { int x, y; short n, t; u8 col, on; };
 struct cane { int x, y, vx, vy; short t, dmg; u8 on, back; };
 struct nut { int x, y, sx, sy; short t, r, dmg; u8 on; };
 struct ring { int x, y; short r, max, dmg; u8 col, on, thick, kind; };
-struct house { int x, y; short prog, need, cd, glow, t, wave; u8 art, lit, task, on, snuffed, quick, hard, armour; int px[4], py[4]; u8 got[4]; };
+struct house { int x, y; short prog, cd, glow, t; u8 art, lit, task, on, snuffed, tries, hard; };
+struct mini { int id, state, won, clock, t, total, n, need, hp, was, last, sel, show, ans, used, oops, yes, x, y, bx, by, vx, vy, a, b, c, dir, next, len; short opt[3], list[40]; u8 board[160]; };
 struct pal { int x, y; short cd; u8 kind, found, face, order; };
 struct prop { short x, y; u8 kind, owner; };
 
@@ -93,6 +94,7 @@ static struct game {
     int boss, boss_state, boss_t, boss_max, boss_goal, boss_vx, boss_vy, boss_plan, late;
     u8 frost[FH][FW];
     int frost_cd, frost_n, chill;
+    struct mini m; int lit_at;
     /* choices */
     u8 offer[3];
     int offers, sel, door, card_t;

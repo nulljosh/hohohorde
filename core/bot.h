@@ -20,6 +20,7 @@ static int bot_danger(int x, int y) {
 }
 static void bot_play(void) {
     G.stick_x = G.stick_y = 0; G.held = 0; G.touch_on = 0;
+    if (G.scene == HH_GAME) return;             /* doors.h plays those */
     if (G.scene != HH_PLAY) {
         int pick = 0;
         if (G.card_t < 40 || (G.tick & 15)) return;
@@ -39,25 +40,24 @@ static void bot_play(void) {
     if (best >= 0) {
         struct house *h = &G.h[best];
         gx = h->x; gy = h->y;
-        if (h->task == T_HOLD || h->snuffed) stay = bd < 14;
-        else if (h->prog < 3) { int kd = 1 << 20; for (int k = 0; k < 3; k++) if (!h->got[k]) { int d = far(G.hx, G.hy, h->px[k], h->py[k]); if (d < kd) { kd = d; gx = h->px[k]; gy = h->py[k]; } } }
+stay = bd < 14;
         int away = wdy(G.hy, h->y) / FX, side = wdx(G.hx, h->x) / FX;                /* the door is round the front */
         if (away < -6 && away > -90 && iabs(side) < 46 && iabs(wdx(gx, h->x)) < 40 * FX) { gx = h->x + (side < 0 ? -60 : 60) * FX; gy = away < -50 ? G.hy : h->y; }
     } else if (G.boss) { gx = G.e[G.boss - 1].x; gy = G.e[G.boss - 1].y; stay = far(gx, gy, G.hx, G.hy) < 80; }
-    int kd = 1 << 20;                                       /* light and presents on the way */
+    int kd = 1 << 20, bold = G.t - G.lit_at > 25 * HZ && G.hp * 2 > G.maxhp;      /* light and presents on the way */
     for (int i = 0; i < MAXG; i++) if (G.g[i].on && !G.g[i].pull) {
         int d = far(G.g[i].x, G.g[i].y, G.hx, G.hy), w = G.g[i].kind > P_COMET ? 150 : 40;
         if (G.g[i].kind == P_COCOA && G.hp * 2 < G.maxhp) w = 320;
-        if (d < w && d < kd && !(stay && d > 24)) { kd = d; gx = G.g[i].x; gy = G.g[i].y; }
+        if (!bold && d < w && d < kd && !(stay && d > 24)) { kd = d; gx = G.g[i].x; gy = G.g[i].y; }
     }
     if (kd < 1 << 20) stay = 0;
-    int goal = iatan2(wdy(gy, G.hy) / 16, wdx(gx, G.hx) / 16), low = bot_danger(G.hx, G.hy) * 2 + (stay ? 0 : 640), fear = G.hp * 3 < G.maxhp ? 3 : 1;
+    int pull = bold ? 14 : 5, goal = iatan2(wdy(gy, G.hy) / 16, wdx(gx, G.hx) / 16), low = bot_danger(G.hx, G.hy) * 2 + (stay ? 0 : 128 * pull), fear = G.hp * 3 < G.maxhp ? 3 : 1;
     int pick = -1;
     low *= fear;
     for (int k = 0; k < 16; k++) {
         int a = k * 16, off = (a - goal) & 255, cost;
         if (off > 128) off = 256 - off;
-        cost = (bot_danger(G.hx + icos(a), G.hy + isin(a)) + bot_danger(G.hx + icos(a) * 2, G.hy + isin(a) * 2)) * fear + off * (stay ? 1 : 5) + (stay ? 60 : 0);
+        cost = (bot_danger(G.hx + icos(a), G.hy + isin(a)) + bot_danger(G.hx + icos(a) * 2, G.hy + isin(a) * 2)) * fear + off * (stay ? 1 : pull) + (stay ? 60 : 0);
         if (cost < low) { low = cost; pick = a; }
     }
     G.bot_way = pick;

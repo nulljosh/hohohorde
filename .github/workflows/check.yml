@@ -21,6 +21,7 @@ jobs:
           mkdir -p build out
           clang -std=c99 -O2 -Icore tools/check.c -o build/check
           build/check 20 | tee out/log.txt
+          clang -std=c99 -O2 -Icore tools/doors.c -o build/doors && build/doors
           grep PICTURE out/log.txt | tr -d '\r' > out/${{ matrix.app }}.txt
       - name: Build the app and check it
         run: |

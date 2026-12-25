@@ -12,7 +12,7 @@
 enum { HH_UP = 1, HH_DOWN = 2, HH_LEFT = 4, HH_RIGHT = 8, HH_A = 16, HH_B = 32, HH_1 = 64, HH_2 = 128, HH_3 = 256, HH_MUTE = 512 };
 /* hh_look: what a shell or a check may ask. */
 enum { HH_SCENE, HH_TICKS, HH_HP, HH_LIT, HH_LEVEL, HH_KILLS, HH_ENEMIES, HH_TIME, HH_FOUND, HH_CAUGHT, HH_WON, HH_BOSS_HP, HH_HERO, HH_MUSIC_ON, HH_SAVE_DIRTY, HH_SHAKE };
-enum { HH_TITLE, HH_PICK, HH_PLAY, HH_CARDS, HH_DOOR, HH_PAUSE, HH_LOST, HH_DAWN };
+enum { HH_TITLE, HH_PICK, HH_PLAY, HH_CARDS, HH_DOOR, HH_PAUSE, HH_LOST, HH_DAWN, HH_GAME };
 
 void hh_boot(unsigned seed);
 void hh_size(int w, int h);                 /* the picture, in art pixels */

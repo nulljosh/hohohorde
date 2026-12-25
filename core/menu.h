@@ -60,6 +60,7 @@ void hh_tick(void) {
     case HH_TITLE: if ((G.pressed & HH_A) || G.tap) { G.scene = HH_PICK; G.card_t = 0; sfx(Z_UI); } break;
     case HH_PICK: choose(NHERO); break;
     case HH_PLAY: if ((G.pressed & HH_B) || (G.tap && G.tap_x > G.vw - 26 && G.tap_y < 28)) { G.scene = HH_PAUSE; G.card_t = 0; break; } night(); break;
+    case HH_GAME: behind_the_door(); break;
     case HH_CARDS: choose(G.offers); break;
     case HH_DOOR: choose(2); break;
     case HH_PAUSE: if ((G.pressed & (HH_A | HH_B)) || G.tap) G.scene = HH_PLAY; break;

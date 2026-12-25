@@ -59,14 +59,14 @@ static void hud(void) {
     if (G.task[0] && !G.toast_t) {
         struct house *h = &G.h[G.doing];
         centre(w / 2, G.vh - 26, DOOR[h->on].name, C_y);
-        n = put_str(t, 0, 44, G.task);
-        if (h->task != T_HOLD && !h->snuffed && h->prog) { n = put_str(t, n, 44, "  "); n = put_num(t, n, 44, h->prog); n = put_str(t, n, 44, "/3"); if (h->t) { n = put_str(t, n, 44, "  "); n = put_num(t, n, 44, h->t / HZ + 1); put_str(t, n, 44, " S"); } }
+        put_str(t, 0, 44, G.task);
         centre(w / 2, G.vh - 15, t, C_i);
     } else if (G.toast_t) wrapped(w / 2, G.vh - 24, w - 16, G.toast, G.toast_t > 200 && G.tick & 2 ? C_i : C_y, 1);
     if (G.street_t && !G.boss) inked(6, G.vh - 13, G.street, G.street_t < 20 ? C_s : C_TT);
     if (G.touch_on) { int k = 22; circle(G.touch_ox, G.touch_oy, k, C_TT, 1, 2); int dx = G.touch_x - G.touch_ox, dy = G.touch_y - G.touch_oy, l = (int)isqrt((u32)(dx * dx + dy * dy)); if (l > k) { dx = dx * k / l; dy = dy * k / l; } circle(G.touch_ox + dx, G.touch_oy + dy, 8, C_y, 3, 0); }
     if (G.t < 6 * HZ && G.nights < 4 && !G.bot) centre(w / 2, G.vh / 2 + 34, "WALK. YOUR WEAPONS DO THE REST", C_i);
 }
+#include "doorview.h"
 static void cards(void) {
     int top = tall() ? G.vh / 2 - G.offers * 28 - 2 : G.vh / 2 - 60;
     char t[24]; int n = put_str(t, 0, 24, "LEVEL "); put_num(t, n, 24, G.level - G.pending + 1);
@@ -152,6 +152,7 @@ const unsigned char *hh_frame(void) {
     case HH_PLAY: hud(); break;
     case HH_CARDS: hud(); cards(); break;
     case HH_DOOR: doorstep(); break;
+    case HH_GAME: behind_view(); break;
     case HH_PAUSE: hud(); dim(); centre(G.vw / 2, G.vh / 2 - 20, "PAUSED", C_y); centre(G.vw / 2, G.vh / 2, "ENTER TO GO ON,  M FOR SOUND", C_i); break;
     default: ending(); break;
     }

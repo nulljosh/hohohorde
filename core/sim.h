@@ -303,20 +303,18 @@ static void build_town(void) {
     for (int i = 0; i < NHOUSE; i++) {
         struct house *h = &G.h[i];
         h->x = (256 + (i % 4) * 512 + rnd_n(161) - 80) * FX; h->y = (ROADY[i / 4] - 22) * FX;
-        h->on = order[i]; h->art = (u8)(S_house_a + (order[i] + order[i] / 4) % 4); h->task = (u8)((i + i / 4 + (int)(G.seed & 1)) % 3);
-        h->need = h->task == T_HOLD ? 270 : 3;
-        for (int k = 0; k < 3; k++) {
-            int a = 24 + k * 40 + rnd_n(20), r = 66 + rnd_n(46);
-            h->px[k] = (h->x + icos(a) * r / 16) & (WWF - 1); h->py[k] = (h->y + isin(a) * r / 24) & (WHF - 1);
-        }
+        h->on = order[i]; h->art = (u8)(S_house_a + (order[i] + order[i] / 4) % 4); 
     }
+    for (int i = NHOUSE - 1; i >= 0; i--) order[i] = (u8)i;
+    for (int i = NHOUSE - 1; i > 0; i--) { int j = rnd_n(i + 1); u8 t = order[i]; order[i] = order[j]; order[j] = t; }
+    for (int i = 0; i < NHOUSE; i++) G.h[i].task = order[i];
     for (int i = 0; i < NPAL; i++) G.pals[i].kind = (u8)i;
     for (int i = NPAL - 1; i > 0; i--) { int j = rnd_n(i + 1); u8 t = G.pals[i].kind; G.pals[i].kind = G.pals[j].kind; G.pals[j].kind = t; }
 }
 static void light(int i) {
     struct house *h = &G.h[i];
     int again = h->snuffed;
-    h->lit = 1; h->snuffed = 0; h->glow = 0; h->prog = 0; G.lit++;
+    h->lit = 1; h->snuffed = 0; h->glow = 0; h->prog = 0; G.lit++; G.lit_at = G.t;
     ripple(h->x, h->y - 10 * FX, 150, C_y, 2, 30 + secs() / 6); ripple(h->x, h->y - 10 * FX, 110, C_c, 0, 0);
     bit(h->x, h->y - 14 * FX, 24, C_y, 60); G.shake = imax(G.shake, 10); G.flash = 8; sfx(Z_LIT);
     G.hold = 6; G.calm = 200;                      /* the jackpot: every light in view, and room to breathe */
@@ -329,6 +327,7 @@ static void light(int i) {
     }
     G.scene = HH_DOOR; G.door = i; G.sel = 0; G.card_t = 0;
 }
+static void knock(int door);          /* doors.h */
 static void houses(void) {
     G.task[0] = 0; G.doing = -1;
     for (int i = 0; i < NHOUSE; i++) {
@@ -345,24 +344,11 @@ static void houses(void) {
             continue;
         }
         if (h->glow) h->glow--;
-        int hold = h->task == T_HOLD || h->snuffed, need = h->snuffed ? 110 : h->need;
-        if (d < 100) {
-            G.doing = i;
-            put_str(G.task, 0, sizeof G.task, hold ? "STAND ON THE STEP" : h->task == T_FETCH ? "BRING THREE PRESENTS" : "RING ALL THREE, QUICKLY");
-        }
-        if (hold) {
-            if (d < 20) { h->prog++; if (G.tick % 6 == 0) bit(h->x, h->y, 1, C_a, 20); if (h->prog >= need) light(i); }
-            else if (h->prog && G.tick % 3 == 0) h->prog--;
-            continue;
-        }
-        if (h->prog >= 3) { if (h->task == T_BELLS || d < 22) light(i); continue; }
-        if (h->t && !--h->t) { h->prog = 0; h->got[0] = h->got[1] = h->got[2] = 0; say("TOO SLOW. ONCE MORE!"); }
-        if (d < 170) for (int k = 0; k < 3; k++) if (!h->got[k] && far(G.hx, G.hy, h->px[k], h->py[k]) < 13) {
-            h->got[k] = 1; h->prog++; sfx(h->task == T_BELLS ? Z_BELL : Z_PICK);
-            if (h->task == T_BELLS && h->prog == 1) h->t = 10 * HZ;
-            ripple(h->px[k], h->py[k], 26, C_y, 0, 0);
-            if (h->task == T_FETCH && h->prog == 3) say("NOW TO THE DOOR!");
-        }
+        if (h->t) h->t--;
+        int plain = h->snuffed || G.boss, need = plain ? 110 : 36;             /* no time for games with him in town */
+        if (d < 100) { G.doing = i; put_str(G.task, 0, sizeof G.task, plain ? "STAND ON THE STEP" : h->t ? "WAIT FOR THE LATCH" : "KNOCK ON THE DOOR"); }
+        if (d < 20 && !h->t) { h->prog++; if (G.tick % 6 == 0) bit(h->x, h->y, 1, C_a, 20); if (h->prog >= need) { if (plain) light(i); else { knock(i); return; } } }
+        else if (h->prog && G.tick % 3 == 0) h->prog--;
     }
     if (secs() % 45 == 40 && G.t % HZ == 0) {       /* the Steam Clock lets go */
         ripple(1024 * FX, 512 * FX, 130, C_i, 2, 40 + secs() / 5);
@@ -583,7 +569,7 @@ static void spawns(void) {
     }
     if (--G.flock_cd <= 0 && !G.boss) {
         int x, y; edge_of_view(&x, &y); G.flock_cd = 35 * HZ;
-        for (int n = 12 + t / 25; n > 0; n--) add(K_FLURRY, x + rnd_n(50 * FX) - 25 * FX, y + rnd_n(50 * FX) - 25 * FX);
+        for (int n = 12 + t / 25; n > 0; n--) { int fx = x + rnd_n(50 * FX) - 25 * FX, fy = y + rnd_n(50 * FX) - 25 * FX; add(K_FLURRY, fx, fy); }
     }
     if (--G.pickup_cd <= 0) {
         int a = rnd_n(256), r = rnd_n(10), k = r < 4 + 2 * G.perk[E_COCOA] ? P_COCOA : r < 8 ? P_MISTLETOE : P_CRACKER;
@@ -641,7 +627,8 @@ static void begin(int hero) {
     for (int i = 0; i < TRAIL; i++) { G.trail[i][0] = G.hx; G.trail[i][1] = G.hy; }
     for (int i = 0; i < 3; i++) G.fam_cd[i] = i * 12;
     build_town();
-    G.h[6].x = 1236 * FX; G.h[6].task = T_HOLD; G.h[6].need = 170;            /* the first house is close, and only asks you to stand there */
+G.h[6].x = 1236 * FX;
+    for (int i = 0; i < NHOUSE; i++) if (G.h[i].task == M_BRICKS) { G.h[i].task = G.h[6].task; G.h[6].task = M_BRICKS; break; }      /* the first door is close, and everybody knows Bricks */
     for (int i = 0; i < 12; i++) { int j = add(K_SNOWLING, G.hx - (90 + i % 4 * 14) * FX, G.hy + (i / 4 * 22 - 22 + i % 2 * 8) * FX); if (j >= 0) G.e[j].hp = 5; }
     G.scene = HH_PLAY; say("LIGHT TWELVE HOUSES");
 }

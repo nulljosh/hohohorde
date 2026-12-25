@@ -1,20 +1,139 @@
 [
- {"id": "hi", "shot": "start 1 0", "say": "[nervous laugh] Okay, hi! So, it's Christmas Eve, and this is, um, my first shift as the lamplighter. The last one went missing. Nobody put that in the job ad.", "take": 1},
- {"id": "lit", "shot": "lit 2", "say": "So the job's pretty simple. Twelve houses, all dark. I do the thing at the door, the lamp does its thing, and... we have lights!", "take": 1, "at": 0.86},
- {"id": "shoot", "shot": "lit 2 80", "say": "And now the house is shooting. Okay! I did not know houses did that. I'm gonna need everybody to stay calm about the houses.", "take": 1},
- {"id": "snow", "shot": "second 40 0", "say": "So those are snowmen, and they got up. And I don't throw anything, by the way. The snowballs just go. I'm basically a very anxious sprinkler.", "take": 2},
- {"id": "cards", "shot": "cards 5 0", "say": "You pick up the little sparks, and you get a card. I like tinsel. It makes you hit harder. I'm not gonna ask how tinsel does that.", "take": 2},
- {"id": "bear", "shot": "second 60 0", "say": "And every house sends out an animal to sing with me. The first one was a bear. [whispers] He's flat. Nobody is telling the bear.", "take": 2},
- {"id": "ginger", "shot": "second 84 0", "say": "Gingerbread men. I've eaten a lot of these guys. And I think, um... I think they know.", "take": 3},
- {"id": "drift", "shot": "elite 1 30", "say": "[gasps] Oh no. That's Old Drift. That's the snowman nobody finished. And I think he would like to talk about it.", "take": 3},
- {"id": "keep", "shot": "caught 1", "say": "[laughs] Yes! And you get to keep him! He lives in a little bauble now. That's my emotional support snowman.", "take": 3, "at": 0.12},
- {"id": "sled", "shot": "sled 4", "say": "Sled! Sled, sled, sled! [laughs] Sorry! Sorry! Not sorry!", "take": 4, "at": 0.06},
- {"id": "crowd", "shot": "second 285 0", "say": "Okay, so there's a couple hundred of them now. The trick is, you don't stop. You just walk in a big circle, like you forgot why you came into the kitchen.", "take": 4},
- {"id": "twelve", "shot": "lit 12", "say": "One more house, one more house, and... that's twelve! That's all of them! [laughs] I'm so good at this! What could possibly go wrong?", "take": 4, "at": 0.42},
- {"id": "him", "shot": "boss 1 -20", "say": "[whispers] Oh. That's the Snuffer. That's... wait. That's the last lamplighter. He's wearing my coat.", "take": 5},
- {"id": "ice", "shot": "ice 1 0", "say": "And he throws this ice, and it grows. It follows the rules of an old maths game. Which is a horrible thing to learn while it's touching you.", "take": 5},
- {"id": "snuff", "shot": "snuff 1 0", "say": "He's putting out my houses! I just lit that! Do you know how cold that step is?", "take": 5},
- {"id": "won", "shot": "won 1", "say": "Come on, come on, come on... Yes! [laughs] Yes! Go to bed, sir!", "take": 6, "at": 0.4},
- {"id": "dawn", "shot": "won 1 120", "say": "[exhales] And it's morning. Everybody's warm, and somebody saved me a plate. Best first shift ever.", "take": 6},
- {"id": "bye", "shot": "title 0 1500", "say": "So Ho Ho Horde is free, and it runs right in your browser. Go light some houses. Okay, Merry Christmas! Bye!", "take": 6}
+ {
+  "id": "hi",
+  "shot": "start 1 0",
+  "say": "[nervous laugh] Okay, hi! So, it's Christmas Eve, and this is, um, my first shift as the lamplighter. The last one went missing. Nobody put that in the job ad.",
+  "take": 1
+ },
+ {
+  "id": "lit",
+  "shot": "lit 3",
+  "say": "So the job's pretty simple. Twelve houses, all dark. I do the thing at the door, the lamp does its thing, and... we have lights!",
+  "take": 1,
+  "at": 0.86
+ },
+ {
+  "id": "shoot",
+  "shot": "lit 3 80",
+  "say": "And now the house is shooting. Okay! I did not know houses did that. I'm gonna need everybody to stay calm about the houses.",
+  "take": 1
+ },
+ {
+  "id": "doors",
+  "shot": "snake 1 95",
+  "say": "So here's the thing about the doors. Behind every one is a different game. This is Snake, and the snake is my friends.",
+  "take": 7
+ },
+ {
+  "id": "snow",
+  "shot": "second 40 0",
+  "say": "So those are snowmen, and they got up. And I don't throw anything, by the way. The snowballs just go. I'm basically a very anxious sprinkler.",
+  "take": 2
+ },
+ {
+  "id": "cards",
+  "shot": "cards 5 0",
+  "say": "You pick up the little sparks, and you get a card. I like tinsel. It makes you hit harder. I'm not gonna ask how tinsel does that.",
+  "take": 2
+ },
+ {
+  "id": "bear",
+  "shot": "second 70 0",
+  "say": "And every house sends out an animal to sing with me. The first one was a bear. [whispers] He's flat. Nobody is telling the bear.",
+  "take": 2
+ },
+ {
+  "id": "ginger",
+  "shot": "second 88 0",
+  "say": "Gingerbread men. I've eaten a lot of these guys. And I think, um... I think they know.",
+  "take": 3
+ },
+ {
+  "id": "pudding",
+  "shot": "joshemon 1 95",
+  "say": "[gasps] A wild holly thing! Okay, snow beats holly... I'm fairly sure snow beats holly. Everything I know is from Joshemon.",
+  "take": 7
+ },
+ {
+  "id": "drift",
+  "shot": "elite 1 30",
+  "say": "[gasps] Oh no. That's Old Drift. That's the snowman nobody finished. And I think he would like to talk about it.",
+  "take": 3
+ },
+ {
+  "id": "keep",
+  "shot": "caught 1",
+  "say": "[laughs] Yes! And you get to keep him! He lives in a little bauble now. That's my emotional support snowman.",
+  "take": 3,
+  "at": 0.12
+ },
+ {
+  "id": "cars",
+  "shot": "vice 1 95",
+  "say": "This one's a car chase! Behind a front door! [laughs] I do not have a licence for this sled!",
+  "take": 7
+ },
+ {
+  "id": "sled",
+  "shot": "sled 3",
+  "say": "Sled! Sled, sled, sled! [laughs] Sorry! Sorry! Not sorry!",
+  "take": 4,
+  "at": 0.06
+ },
+ {
+  "id": "floor",
+  "shot": "ringtails 1 95",
+  "say": "Oh, this is Ringtails, the floor falls down. Ma'am, your floor is falling down! I am so sorry about your floor!",
+  "take": 8
+ },
+ {
+  "id": "crowd",
+  "shot": "second 218 0",
+  "say": "Okay, so there's a couple hundred of them now. The trick is, you don't stop. You just walk in a big circle, like you forgot why you came into the kitchen.",
+  "take": 4
+ },
+ {
+  "id": "twelve",
+  "shot": "lit 12",
+  "say": "One more house, one more house, and... that's twelve! That's all of them! [laughs] I'm so good at this! What could possibly go wrong?",
+  "take": 4,
+  "at": 0.42
+ },
+ {
+  "id": "him",
+  "shot": "boss 1 -20",
+  "say": "[whispers] Oh. That's the Snuffer. That's... wait. That's the last lamplighter. He's wearing my coat.",
+  "take": 5
+ },
+ {
+  "id": "ice",
+  "shot": "ice 1 0",
+  "say": "And he throws this ice, and it grows. It follows the rules of an old maths game. Which is a horrible thing to learn while it's touching you.",
+  "take": 5
+ },
+ {
+  "id": "snuff",
+  "shot": "snuff 1 0",
+  "say": "He's putting out my houses! I just lit that! Do you know how cold that step is?",
+  "take": 5
+ },
+ {
+  "id": "won",
+  "shot": "won 1",
+  "say": "Come on, come on, come on... Yes! [laughs] Yes! Go to bed, sir!",
+  "take": 6,
+  "at": 0.4
+ },
+ {
+  "id": "dawn",
+  "shot": "won 1 120",
+  "say": "[exhales] And it's morning. Everybody's warm, and somebody saved me a plate. Best first shift ever.",
+  "take": 6
+ },
+ {
+  "id": "bye",
+  "shot": "title 0 1500",
+  "say": "So Ho Ho Horde is free, and it runs right in your browser. Go light some houses. Okay, Merry Christmas! Bye!",
+  "take": 6
+ }
 ]

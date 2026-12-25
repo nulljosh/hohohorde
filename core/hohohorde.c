@@ -5,6 +5,7 @@
 #include "rules.h"
 #include "sim.h"
 #include "bot.h"
+#include "doors.h"
 #include "menu.h"
 #include "draw.h"
 #include "ui.h"
