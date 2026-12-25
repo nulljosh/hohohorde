@@ -8,10 +8,10 @@ small() { # name, second for the still
   [ "site/film/$1.mp4" -nt "build/out/$1.mp4" ] && return
   L=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "build/out/$1.mp4" | cut -d. -f1)
   R=$((22 * 8000 / L)); [ $R -gt 5000 ] && R=5000
-  ffmpeg -v error -y -i "build/out/$1.mp4" -vf "scale=1440:810:flags=area" -c:v libx264 -preset fast -crf 24 -maxrate "$((R - 140))k" -bufsize "$((R * 2))k" -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "site/film/$1.mp4"
+  ffmpeg -v error -y -i "build/out/$1.mp4" -vf "scale=1440:810:flags=area" -threads 2 -c:v libx264 -preset fast -crf 24 -maxrate "$((R - 140))k" -bufsize "$((R * 2))k" -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "site/film/$1.mp4"
   ffmpeg -v error -y -ss "$2" -i "build/out/$1.mp4" -frames:v 1 -vf scale=1440:810:flags=area -q:v 4 "site/film/$1.jpg"
 }
-small trailer 14 & small letsplay 45 & wait
+small trailer 14; small letsplay 45
 for f in site/film/*.mp4; do [ "$(wc -c < "$f")" -lt 26000000 ] || { echo "$f is over 25 MB" >&2; exit 1; }; done
 sh tools/web.sh
 cp icon.svg site/icon.svg

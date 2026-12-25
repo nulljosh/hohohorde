@@ -4,7 +4,7 @@
  {"id": "shoot", "shot": "lit 2 80", "say": "And now the house is shooting. Okay! I did not know houses did that. I'm gonna need everybody to stay calm about the houses.", "take": 1},
  {"id": "snow", "shot": "second 40 0", "say": "So those are snowmen, and they got up. And I don't throw anything, by the way. The snowballs just go. I'm basically a very anxious sprinkler.", "take": 2},
  {"id": "cards", "shot": "cards 5 0", "say": "You pick up the little sparks, and you get a card. I like tinsel. It makes you hit harder. I'm not gonna ask how tinsel does that.", "take": 2},
- {"id": "bear", "shot": "lit 4 60", "say": "And every house sends out an animal to sing with me. The first one was a bear. [whispers] He's flat. Nobody is telling the bear.", "take": 2},
+ {"id": "bear", "shot": "second 60 0", "say": "And every house sends out an animal to sing with me. The first one was a bear. [whispers] He's flat. Nobody is telling the bear.", "take": 2},
  {"id": "ginger", "shot": "second 84 0", "say": "Gingerbread men. I've eaten a lot of these guys. And I think, um... I think they know.", "take": 3},
  {"id": "drift", "shot": "elite 1 30", "say": "[gasps] Oh no. That's Old Drift. That's the snowman nobody finished. And I think he would like to talk about it.", "take": 3},
  {"id": "keep", "shot": "caught 1", "say": "[laughs] Yes! And you get to keep him! He lives in a little bauble now. That's my emotional support snowman.", "take": 3, "at": 0.12},

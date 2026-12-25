@@ -61,7 +61,7 @@ static void face(int loud, int t) {
 
 static void open_out(const char *out) {
     char cmd[700];
-    snprintf(cmd, sizeof cmd, "ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s %dx%d -r 60 -i - -vf scale=1920:1080:flags=neighbor -c:v libx264 -preset veryfast -crf 17 -tune animation -pix_fmt yuv420p '%s.video.mp4'", W, H, out);
+    snprintf(cmd, sizeof cmd, "ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s %dx%d -r 60 -i - -vf scale=1920:1080:flags=neighbor -threads 2 -c:v libx264 -preset veryfast -crf 17 -tune animation -pix_fmt yuv420p '%s.video.mp4'", W, H, out);
     pic = popen(cmd, "w"); snprintf(cmd, sizeof cmd, "%s.raw", out); snd = fopen(cmd, "wb");
 }
 static void one_frame(const short *voice, int duck, int fade) {
@@ -89,11 +89,12 @@ static void shot(char *line) {
         for (int i = 0; i < 60 * 1500 && target < 0 && !over_now(); i++) { hh_tick(); watch(); if (seen[e] >= n) target = i; }
         if (target < 0) { fprintf(stderr, "seed %d has no %s %d\n", seed, ev, n); return; }
         start((u32)seed, hero);
-        for (at = 0; at < target + off; at++) hh_tick();
+        for (at = 0; at < target + off; at++) { if (over_now()) hh_bot(0); hh_tick(); }
         SFX = 0;
     }
     for (int f = 0, skipped = 0; f < len; ) {
         if (e == E_PICK && f && f % 31 == 0) { G.sel = (G.sel + 1) % NHERO; SFX |= 1u << Z_UI; }
+        if (over_now()) { hh_bot(0); hh_keys(0); hh_stick(0, 0); }      /* stay on the last screen */
         hh_tick();
         if (!still && (G.scene == HH_CARDS || G.scene == HH_DOOR) && skipped++ < 6000) { SFX = 0; continue; }
         if (nc) { G.toast_t = 0; G.task[0] = 0; }          /* one voice at a time */
@@ -104,7 +105,7 @@ static void shot(char *line) {
         if (nc) {
             int span = vn ? imin(len, vn / 735) : len, k = 0, acc = 0;
             for (k = 0; k < nc - 1; k++) { acc += (int)strlen(caps[k]) + 4; if (f < acc * span / total) break; }
-            caption(caps[k], strchr(flags, 'f') ? H - 40 : H - 62, strchr(flags, 'f') ? C_i : C_y, strchr(flags, 'f') ? W - 88 : W);
+            caption(caps[k], strchr(flags, 'f') ? H - 32 : H - 62, strchr(flags, 'f') ? C_i : C_y, strchr(flags, 'f') ? W - 88 : W);
         }
         one_frame(v, strchr(flags, 'd') != 0, strchr(flags, 'o') && f > len - 60 ? (len - f) * 256 / 60 : strchr(flags, 'i') && f < 30 ? f * 256 / 30 : 256);
         f++;
