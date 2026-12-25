@@ -43,7 +43,7 @@ function draw(now) {
     const k = Math.min(1, (t - litAt[i]) * 1.6); light(x, 74, Math.round(78 * (1 - (1 - k) ** 3)));
   });
   light(me, FEET - 8, 44 + (Math.floor(t * 9) * 7 % 3));
-  m.globalCompositeOperation = 'source-in'; strip(m, TALL, cam);
+  m.globalCompositeOperation = 'source-atop'; strip(m, TALL, cam);
   ctx.drawImage(warm, 0, 0);
   const who = (n, x, y) => ctx.drawImage(walkers, n * 28, 0, 28, 34, Math.round(x) - 14, y - TOP - 32, 28, 34), step = Math.floor(walked / 6);
   for (let k = 8; k > 0; k--) {
