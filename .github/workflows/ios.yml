@@ -30,7 +30,8 @@ jobs:
         run: |
           mkdir -p shots; ID=com.jaybulb.hohohorde; n=${{ matrix.n }}; u=$(xcrun simctl list devices available | grep -E "${{ matrix.d }}" | tail -1 | grep -oE "[0-9A-F-]{36}"); echo "== $n $u"
           xcrun simctl boot $u; xcrun simctl bootstatus $u -b | tail -1; xcrun simctl install $u build/ios/Payload/HoHoHorde.app
-          xcrun simctl launch --console-pty $u $ID --check | tr -d '\r' | tee app.txt; grep "PASS APP 8418485f" app.txt
+          # simctl sometimes drops what a short run prints: ask again only when no answer came back at all
+          for i in 1 2 3; do xcrun simctl launch --console-pty $u $ID --check | tr -d '\r' | tee app.txt; if grep -qE "(PASS|FAIL) APP" app.txt; then break; fi; echo "try $i printed nothing"; done; grep "PASS APP 8418485f" app.txt
           xcrun simctl io $u screenshot shots/$n-home.png
           xcrun simctl launch --console-pty $u $ID --finger | tr -d '\r' | tee finger.txt; grep "PASS FINGER" finger.txt
           xcrun simctl launch $u $ID; sleep 5; xcrun simctl io $u screenshot shots/$n-title.png; xcrun simctl terminate $u $ID
