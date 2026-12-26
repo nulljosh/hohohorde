@@ -118,11 +118,11 @@ static void more_sound(void *u, AudioQueueRef q, AudioQueueBufferRef b) {
     [self press:mid];
     [self after:3.5 do:^{ [self expect:HH_PICK as:"film: the heroes"]; [self press:[self hero]]; }];
     [self after:6.5 do:^{ [self expect:HH_PLAY as:"film: the night"]; [self point:mid down:1]; [self point:CGPointMake(mid.x + 60, mid.y) down:1]; }];
-    [self after:8.5 do:^{ [self point:CGPointMake(mid.x, mid.y - 60) down:1]; }];
-    [self after:10.5 do:^{ [self point:CGPointMake(mid.x, mid.y - 60) down:0]; }];
-    [self after:11.5 do:^{ [self press:pause]; }];
-    [self after:14 do:^{ [self expect:HH_PAUSE as:"film: paused"]; [self press:mid]; }];
-    [self after:15.5 do:^{ [self expect:HH_PLAY as:"film: carries on, by itself from here"]; hh_bot(1); }];
+    [self after:7.5 do:^{ [self point:CGPointMake(mid.x, mid.y - 60) down:1]; }];     /* pause before the first doorstep: behind a door there is no pausing */
+    [self after:8.3 do:^{ [self point:CGPointMake(mid.x, mid.y - 60) down:0]; }];
+    [self after:8.6 do:^{ [self press:pause]; }];
+    [self after:10.8 do:^{ [self expect:HH_PAUSE as:"film: paused"]; [self press:mid]; }];
+    [self after:12 do:^{ [self expect:HH_PLAY as:"film: carries on, by itself from here"]; hh_bot(1); }];
 }
 @end
 
