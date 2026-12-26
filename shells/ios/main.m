@@ -86,8 +86,13 @@ static void more_sound(void *u, AudioQueueRef q, AudioQueueBufferRef b) {
 - (void)touchesEnded:(NSSet<UITouch *> *)t withEvent:(UIEvent *)e { (void)e; if (finger && [t containsObject:finger]) { [self point:[finger locationInView:self] down:0]; finger = nil; } }
 - (void)touchesCancelled:(NSSet<UITouch *> *)t withEvent:(UIEvent *)e { [self touchesEnded:t withEvent:e]; }
 
-/* Title, hero, walk, pause, back, then away and home again: each by touch, each looked at. */
-- (void)after:(double)sec do:(void (^)(void))b { dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(sec * NSEC_PER_SEC)), dispatch_get_main_queue(), b); }
+/* Title, hero, walk, pause, back, then away and home again: each by touch, each looked at.
+ * Seconds here are the game's own, 60 ticks each, so a slow machine takes longer instead of looking before the game has moved. */
+- (void)at:(int)tick do:(void (^)(void))b {
+    if (hh_look(HH_TICKS) >= tick) b();
+    else dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [self at:tick do:b]; });
+}
+- (void)after:(double)sec do:(void (^)(void))b { [self at:hh_look(HH_TICKS) + (int)(sec * 60 + 0.5) do:b]; }
 - (void)tap:(CGPoint)p { [self point:p down:1]; [self after:0.08 do:^{ [self point:p down:0]; }]; }
 - (void)expect:(int)scene as:(const char *)what { int is = hh_look(HH_SCENE); printf("%s %s (scene %d)\n", is == scene ? "ok" : "FAIL", what, is); fflush(stdout); if (is != scene) exit(1); }
 - (void)fingers {
