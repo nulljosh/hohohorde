@@ -64,7 +64,7 @@ struct pal { int x, y; short cd; u8 kind, found, face, order; };
 struct prop { short x, y; u8 kind, owner; };
 
 static struct game {
-    int scene, tick, t, bot, dirty;
+    int scene, tick, t, bot, dirty, by_touch;
     u32 seed, held, was, pressed;
     int stick_x, stick_y, touch_x, touch_y, touch_on, touch_was, touch_ox, touch_oy, tap, tap_x, tap_y;
     int vw, vh, it, ib, il, ir;             /* the picture, and what a notch or a home bar covers of it */

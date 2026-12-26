@@ -153,7 +153,7 @@ const unsigned char *hh_frame(void) {
     case HH_CARDS: hud(); cards(); break;
     case HH_DOOR: doorstep(); break;
     case HH_GAME: behind_view(); break;
-    case HH_PAUSE: hud(); dim(); centre(G.vw / 2, G.vh / 2 - 20, "PAUSED", C_y); centre(G.vw / 2, G.vh / 2, "ENTER TO GO ON,  M FOR SOUND", C_i); break;
+    case HH_PAUSE: hud(); dim(); centre(G.vw / 2, G.vh / 2 - 20, "PAUSED", C_y); centre(G.vw / 2, G.vh / 2, G.by_touch ? "TAP TO GO ON" : "ENTER TO GO ON,  M FOR SOUND", C_i); break;
     default: ending(); break;
     }
     G.camx = cx; G.camy = cy;
