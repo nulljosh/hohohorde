@@ -38,9 +38,10 @@ static void choose(int n) {                     /* three ways to choose: arrows 
 void hh_boot(unsigned seed) { zero(&G, sizeof G); G.seed = seed ? seed : 1; G.vw = 480; G.vh = 270; G.camx = 1024 * FX; G.camy = 500 * FX; for (int i = 0; i < 8; i++) rnd(); build_town(); town_again(); }
 void hh_size(int w, int h) { G.vw = iclamp(w, 120, HH_MAXW); G.vh = iclamp(h, 120, HH_MAXH); }
 void hh_safe(int t, int b, int l, int r) { G.it = iclamp(t, 0, 60); G.ib = iclamp(b, 0, 60); G.il = iclamp(l, 0, 60); G.ir = iclamp(r, 0, 60); }
-void hh_keys(unsigned held) { G.held = held; }
+void hh_keys(unsigned held) { if (held & ~HH_B) G.by_touch = 0; G.held = held; }   /* B alone is also how a phone pauses when you leave */
 void hh_stick(int x, int y) { G.stick_x = iclamp(x, -256, 256); G.stick_y = iclamp(y, -256, 256); }
 void hh_touch(int x, int y, int down) {
+    if (down) G.by_touch = 1;
     if (down && !G.touch_on) { G.touch_ox = x; G.touch_oy = y; }
     if (!down && G.touch_on) { G.tap = 1; G.tap_x = x; G.tap_y = y; }
     G.touch_x = x; G.touch_y = y; G.touch_on = down != 0;

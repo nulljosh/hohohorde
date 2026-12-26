@@ -1,0 +1,20 @@
+1. SCREEN RECORDING
+Attached: hohohorde-ios-simulator.mp4. It was recorded in the iOS Simulator, not on a physical iPhone, so it has no sound. It starts on the Home Screen and shows the app opening, the title, choosing a hero, walking with a thumb, pausing and going on. After that the game's own demo player plays, so the recording shows a longer stretch of a night. The white dot shows where the screen is touched. There are no accounts, no user content and nothing to buy, so there are no such screens to show.
+
+2. PURPOSE AND AUDIENCE
+Ho Ho Horde is a Christmas action game for one player, for anyone who likes short arcade games. It is Christmas Eve and every window in town is dark. The player lights twelve houses before midnight, which takes about nine minutes, and then faces the Snuffer. Behind each door is a fifteen second game of a different kind. It is entertainment, free, and works offline.
+
+3. SETTING UP AND USING IT
+Nothing to set up and no sign-in. Open the app, tap the title, tap a hero. Put a thumb anywhere and drag to walk. Weapons go off by themselves. Stand on a doorstep to knock and light a house. When cards appear, tap one. The button in the top right corner pauses, and a tap goes on. A game controller works too.
+
+4. SERVICES IT USES
+None. The app makes no network connections. There is no analytics, advertising, sign-in, payment or AI service. Best scores are kept on the device.
+
+5. REGIONS
+The app is the same in every region. Its text is in English.
+
+6. REGULATED INDUSTRY OR PROTECTED MATERIAL
+None. It is not in a regulated industry. The code and pictures are our own, and the short games behind the doors are based on our own games. The music is old carols that are out of copyright, in our own arrangement.
+
+7. IN-APP PURCHASE
+There is none. The app is free.
