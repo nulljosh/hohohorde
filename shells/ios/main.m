@@ -1,5 +1,6 @@
 /* The iPhone and iPad app: one view, a finger or a game pad, sound, and a buzz when a house lights.
- * `--check` prints the number every app prints. `--finger` plays by touch through the same path as a real finger. `--bot` plays itself, `--wide` starts on its side. */
+ * `--check` prints the number every app prints. `--finger` plays by touch through the same path as a real finger. `--bot` plays itself, `--wide` starts on its side.
+ * `--film` is the App Review film: the first screens by touch, with a dot where the finger is, and then it plays itself. */
 #import <UIKit/UIKit.h>
 #import <AVFoundation/AVFoundation.h>
 #import <AudioToolbox/AudioToolbox.h>
@@ -9,7 +10,7 @@
 
 static BOOL has(const char *a) { return [NSProcessInfo.processInfo.arguments containsObject:@(a)]; }
 
-@interface GameView : UIView { double last, owed; int w, h, s, lit, hp, frames; AudioQueueRef queue; CALayer *pic; UIImpactFeedbackGenerator *thud; CADisplayLink *link; UITouch *finger; double slowest, began; }
+@interface GameView : UIView { double last, owed; int w, h, s, lit, hp, frames; AudioQueueRef queue; CALayer *pic, *dot; UIImpactFeedbackGenerator *thud; CADisplayLink *link; UITouch *finger; double slowest, began; }
 - (void)rest;
 - (void)wake;
 - (void)point:(CGPoint)p down:(int)down;
@@ -22,10 +23,11 @@ static void more_sound(void *u, AudioQueueRef q, AudioQueueBufferRef b) {
     self = [super initWithFrame:r];
     self.backgroundColor = UIColor.blackColor; self.isAccessibilityElement = YES; self.accessibilityLabel = @"Ho Ho Horde"; self.accessibilityTraits = UIAccessibilityTraitAllowsDirectInteraction;
     pic = [CALayer layer]; pic.magnificationFilter = kCAFilterNearest; [self.layer addSublayer:pic];
-    hh_boot(has("--finger") ? 9 : (unsigned)time(NULL));
+    hh_boot(has("--finger") || has("--film") ? 9 : (unsigned)time(NULL));
     NSData *kept = [NSUserDefaults.standardUserDefaults dataForKey:@"kept"];
     if (kept) hh_load(kept.bytes, (int)kept.length);
     if (has("--bot")) hh_bot(1);
+    if (has("--film")) { dot = [CALayer layer]; dot.bounds = CGRectMake(0, 0, 44, 44); dot.cornerRadius = 22; dot.backgroundColor = [UIColor colorWithWhite:1 alpha:0.6].CGColor; dot.hidden = YES; [self.layer addSublayer:dot]; }
     thud = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
     [AVAudioSession.sharedInstance setCategory:AVAudioSessionCategoryAmbient error:nil];      /* the silent switch silences it, and your own music keeps playing */
     AudioStreamBasicDescription f = {44100, kAudioFormatLinearPCM, kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked, 2, 1, 2, 1, 16, 0};
@@ -80,7 +82,8 @@ static void more_sound(void *u, AudioQueueRef q, AudioQueueBufferRef b) {
     double took = CACurrentMediaTime() - now; slowest = MAX(slowest, took); if (!began) began = now;
     if (++frames % 600 == 0) { printf("FRAMES %d in %.1f s, slowest %.1f ms, %d by %d at %d\n", frames, now - began, slowest * 1000, w, h, s); fflush(stdout); slowest = 0; }
 }
-- (void)point:(CGPoint)p down:(int)down { double k = self.window.screen.nativeScale ?: UIScreen.mainScreen.nativeScale; hh_touch((int)(p.x * k / s), (int)(p.y * k / s), down); }
+- (void)point:(CGPoint)p down:(int)down { double k = self.window.screen.nativeScale ?: UIScreen.mainScreen.nativeScale; hh_touch((int)(p.x * k / s), (int)(p.y * k / s), down);
+    [CATransaction begin]; [CATransaction setDisableActions:YES]; dot.position = p; dot.hidden = !down; [CATransaction commit]; }
 - (void)touchesBegan:(NSSet<UITouch *> *)t withEvent:(UIEvent *)e { (void)e; if (finger) return; finger = t.anyObject; [thud prepare]; [self point:[finger locationInView:self] down:1]; }
 - (void)touchesMoved:(NSSet<UITouch *> *)t withEvent:(UIEvent *)e { (void)e; if (finger && [t containsObject:finger]) [self point:[finger locationInView:self] down:1]; }
 - (void)touchesEnded:(NSSet<UITouch *> *)t withEvent:(UIEvent *)e { (void)e; if (finger && [t containsObject:finger]) { [self point:[finger locationInView:self] down:0]; finger = nil; } }
@@ -108,6 +111,19 @@ static void more_sound(void *u, AudioQueueRef q, AudioQueueBufferRef b) {
     [self after:6.6 do:^{ [self tap:mid]; }];
     [self after:7.2 do:^{ [self expect:HH_PLAY as:"and it carries on"]; printf("PASS FINGER\n"); exit(0); }];
 }
+- (CGPoint)hero { double k = self.window.screen.nativeScale; return w < 330 ? CGPointMake(40, (h / 2 - 20) * s / k) : CGPointMake((w / 2) * s / k, (h / 2) * s / k); }
+- (void)press:(CGPoint)p { [self point:p down:1]; [self after:0.3 do:^{ [self point:p down:0]; }]; }
+- (void)film {
+    CGSize z = self.bounds.size; UIEdgeInsets in = self.safeAreaInsets; CGPoint mid = CGPointMake(z.width / 2, z.height * 0.7), pause = CGPointMake(z.width - in.right - 12, in.top + 14);
+    [self press:mid];
+    [self after:3.5 do:^{ [self expect:HH_PICK as:"film: the heroes"]; [self press:[self hero]]; }];
+    [self after:6.5 do:^{ [self expect:HH_PLAY as:"film: the night"]; [self point:mid down:1]; [self point:CGPointMake(mid.x + 60, mid.y) down:1]; }];
+    [self after:8.5 do:^{ [self point:CGPointMake(mid.x, mid.y - 60) down:1]; }];
+    [self after:10.5 do:^{ [self point:CGPointMake(mid.x, mid.y - 60) down:0]; }];
+    [self after:11.5 do:^{ [self press:pause]; }];
+    [self after:14 do:^{ [self expect:HH_PAUSE as:"film: paused"]; [self press:mid]; }];
+    [self after:15.5 do:^{ [self expect:HH_PLAY as:"film: carries on, by itself from here"]; hh_bot(1); }];
+}
 @end
 
 @interface Room : UIViewController
@@ -128,6 +144,7 @@ static void more_sound(void *u, AudioQueueRef q, AudioQueueBufferRef b) {
     (void)se; (void)o; self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)sc]; self.window.rootViewController = [Room new]; [self.window makeKeyAndVisible];
     if (has("--wide")) if (@available(iOS 16, *)) [(UIWindowScene *)sc requestGeometryUpdateWithPreferences:[[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:UIInterfaceOrientationMaskLandscapeRight] errorHandler:^(NSError *e) { NSLog(@"%@", e); }];
     if (has("--finger")) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [(GameView *)self.window.rootViewController.view fingers]; });
+    if (has("--film")) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [(GameView *)self.window.rootViewController.view film]; });
 }
 - (void)sceneDidBecomeActive:(UIScene *)sc { (void)sc; [(GameView *)self.window.rootViewController.view wake]; }
 - (void)sceneWillResignActive:(UIScene *)sc { (void)sc; [(GameView *)self.window.rootViewController.view rest]; }

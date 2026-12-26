@@ -1,0 +1,35 @@
+name: film
+# A film of the iPhone app for App Review, about three minutes. It is a simulator and the game plays most of it by itself: say both when it is sent.
+on:
+  push: { branches: ["film/**"] }
+  workflow_dispatch:
+concurrency: { group: "film-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  film:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); echo "DEVELOPER_DIR=$X/Contents/Developer" >> "$GITHUB_ENV"; DEVELOPER_DIR=$X/Contents/Developer sh tools/ios.sh sim
+      - name: Film it
+        timeout-minutes: 30
+        run: |
+          mkdir -p film; ID=com.jaybulb.hohohorde; u=$(xcrun simctl list devices available | grep -E "iPhone.*Pro Max" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $u; xcrun simctl bootstatus $u -b | tail -1; xcrun simctl install $u build/ios/Payload/HoHoHorde.app
+          xcrun simctl status_bar $u override --time 9:41 --batteryState charged --batteryLevel 100
+          # one start before the camera: the first is slow while the simulator settles
+          xcrun simctl launch $u $ID; sleep 45; xcrun simctl terminate $u $ID; sleep 5
+          for take in 1 2 3; do
+            xcrun simctl io $u recordVideo --codec h264 --force film/hohohorde-ios-simulator.mp4 & rec=$!
+            sleep 5; (xcrun simctl launch --console-pty $u $ID --film > film/log.txt 2>&1 &)
+            for i in $(seq -w 1 17); do sleep 10; xcrun simctl io $u screenshot film/still-$i.png > /dev/null 2>&1; done
+            kill -INT $rec; wait $rec || true; xcrun simctl terminate $u $ID || true; tr -d '\r' < film/log.txt
+            if grep -q "ok film: carries on" film/log.txt && ! grep -q FAIL film/log.txt; then ls -la film; exit 0; fi
+            echo "take $take spoiled"
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: film, path: film }
