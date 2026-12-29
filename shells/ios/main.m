@@ -95,6 +95,7 @@ static void more_sound(void *u, AudioQueueRef q, AudioQueueBufferRef b) {
 - (void)after:(double)sec do:(void (^)(void))b { [self at:hh_look(HH_TICKS) + (int)(sec * 60 + 0.5) do:b]; }
 - (void)tap:(CGPoint)p { [self point:p down:1]; [self after:0.08 do:^{ [self point:p down:0]; }]; }
 - (void)expect:(int)scene as:(const char *)what { int is = hh_look(HH_SCENE); printf("%s %s (scene %d)\n", is == scene ? "ok" : "FAIL", what, is); fflush(stdout); if (is != scene) exit(1); }
+- (CGPoint)button:(int)i { double k = self.window.screen.nativeScale; return CGPointMake((w / 2) * s / k, (h / 2 - 14 + i * 40) * s / k); }
 - (void)fingers {
     CGSize z = self.bounds.size; UIEdgeInsets in = self.safeAreaInsets; CGPoint mid = CGPointMake(z.width / 2, z.height * 0.7), pause = CGPointMake(z.width - in.right - 12, in.top + 14);
     [self expect:HH_TITLE as:"opens on the title"]; [self tap:mid];
@@ -103,9 +104,11 @@ static void more_sound(void *u, AudioQueueRef q, AudioQueueBufferRef b) {
     [self after:2.4 do:^{ [self expect:HH_PLAY as:"a tap on one starts the night"]; [self point:mid down:1]; [self point:CGPointMake(mid.x + 60, mid.y) down:1]; }];
     [self after:4.4 do:^{ [self expect:HH_PLAY as:"walking with a thumb"]; [self point:CGPointMake(mid.x + 60, mid.y) down:0]; }];
     [self after:4.8 do:^{ [self tap:pause]; }];
-    [self after:5.4 do:^{ [self expect:HH_PAUSE as:"the pause button, clear of the notch, pauses"]; [self tap:mid]; }];
+    [self after:5.4 do:^{ [self expect:HH_PAUSE as:"the pause button, clear of the notch, pauses"]; [self tap:[self button:1]]; }];
+    [self after:5.7 do:^{ [self expect:HH_PAUSE as:"the sound button keeps the night paused"]; if (hh_look(HH_MUSIC_ON)) { printf("FAIL sound still on\n"); exit(1); } [self tap:[self button:1]]; }];
+    [self after:5.85 do:^{ if (!hh_look(HH_MUSIC_ON)) { printf("FAIL sound still off\n"); exit(1); } [self tap:[self button:0]]; }];
     [self after:6.0 do:^{ [self expect:HH_PLAY as:"a tap goes back"]; [self rest]; [self expect:HH_PAUSE as:"leaving the app pauses the night"]; [self wake]; }];
-    [self after:6.6 do:^{ [self tap:mid]; }];
+    [self after:6.6 do:^{ [self tap:[self button:0]]; }];
     [self after:7.2 do:^{ [self expect:HH_PLAY as:"and it carries on"]; printf("PASS FINGER\n"); exit(0); }];
 }
 @end

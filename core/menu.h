@@ -13,6 +13,22 @@ static void hero_slot(int i, int *x, int *y, int *w, int *h) {
     if (tall()) { *x = 6 + (i % 3) * (*w + 5); *y = G.vh / 2 - 50 + i / 3 * 64; }
     else { *x = G.vw / 2 - (NHERO * (*w + 6) - 6) / 2 + i * (*w + 6); *y = G.vh / 2 - 28; }
 }
+/* The pause screen's three buttons: go on, sound, leave. */
+static void pause_slot(int i, int *x, int *y, int *w, int *h) { *w = imin(150, G.vw - 16); *h = 32; *x = (G.vw - *w) / 2; *y = G.vh / 2 - 30 + i * 40; }
+static void paused(void) {
+    int go = -1, was = G.sel;
+    if (G.pressed & (HH_UP | HH_LEFT)) G.sel = (G.sel + 2) % 3;
+    if (G.pressed & (HH_DOWN | HH_RIGHT)) G.sel = (G.sel + 1) % 3;
+    if (was != G.sel) sfx(Z_UI);
+    if (G.pressed & HH_A) go = G.sel;
+    if (G.pressed & HH_B) go = 0;
+    for (int i = 0; G.tap && i < 3; i++) { int x, y, w, h; pause_slot(i, &x, &y, &w, &h); if (G.tap_x >= x && G.tap_x < x + w && G.tap_y >= y && G.tap_y < y + h) go = i; }
+    if (go < 0) return;
+    if (go == 1) { G.sound_off = !G.sound_off; G.dirty = 1; G.sel = 1; }
+    else if (go == 0) G.scene = HH_PLAY;
+    else { zero(G.e, sizeof G.e); G.crowd = 0; G.boss = 0; G.scene = HH_TITLE; G.card_t = 0; }
+    sfx(Z_UI);
+}
 static int over(int n, int what) {
     for (int i = 0; i < n; i++) {
         int x, y, w, h;
@@ -61,11 +77,11 @@ void hh_tick(void) {
     switch (G.scene) {
     case HH_TITLE: if ((G.pressed & HH_A) || G.tap) { G.scene = HH_PICK; G.card_t = 0; sfx(Z_UI); } break;
     case HH_PICK: choose(NHERO); break;
-    case HH_PLAY: if ((G.pressed & HH_B) || (G.tap && G.tap_x > G.vw - G.ir - 26 && G.tap_y < G.it + 28)) { G.scene = HH_PAUSE; G.card_t = 0; break; } night(); break;
+    case HH_PLAY: if ((G.pressed & HH_B) || (G.tap && G.tap_x > G.vw - G.ir - 26 && G.tap_y < G.it + 28)) { G.scene = HH_PAUSE; G.card_t = 0; G.sel = 0; break; } night(); break;
     case HH_GAME: behind_the_door(); break;
     case HH_CARDS: choose(G.offers); break;
     case HH_DOOR: choose(2); break;
-    case HH_PAUSE: if ((G.pressed & (HH_A | HH_B)) || G.tap) G.scene = HH_PLAY; break;
+    case HH_PAUSE: paused(); break;
     default: if (G.card_t > 40 && ((G.pressed & HH_A) || G.tap)) { G.sel = G.hero; G.scene = HH_PICK; G.card_t = 0; } break;
     }
     G.tap = 0;

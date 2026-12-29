@@ -7,7 +7,7 @@
 #ifndef HOHOHORDE_H
 #define HOHOHORDE_H
 
-#define HH_VERSION "0.1.0"
+#define HH_VERSION "0.1.1"
 
 enum { HH_UP = 1, HH_DOWN = 2, HH_LEFT = 4, HH_RIGHT = 8, HH_A = 16, HH_B = 32, HH_1 = 64, HH_2 = 128, HH_3 = 256, HH_MUTE = 512 };
 /* hh_look: what a shell or a check may ask. */

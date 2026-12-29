@@ -64,7 +64,7 @@ static void hud(void) {
     } else if (G.toast_t) wrapped(w / 2, B - 24, R - L - 16, G.toast, G.toast_t > 200 && G.tick & 2 ? C_i : C_y, 1);
     if (G.street_t && !G.boss) inked(L + 6, B - 13, G.street, G.street_t < 20 ? C_s : C_TT);
     if (G.touch_on) { int k = 22; circle(G.touch_ox, G.touch_oy, k, C_TT, 1, 2); int dx = G.touch_x - G.touch_ox, dy = G.touch_y - G.touch_oy, l = (int)isqrt((u32)(dx * dx + dy * dy)); if (l > k) { dx = dx * k / l; dy = dy * k / l; } circle(G.touch_ox + dx, G.touch_oy + dy, 8, C_y, 3, 0); }
-    if (G.t < 6 * HZ && G.nights < 4 && !G.bot) centre(w / 2, G.vh / 2 + 34, "WALK. YOUR WEAPONS DO THE REST", C_i);
+    if (G.t < 6 * HZ && G.nights < 4 && !G.bot && G.scene == HH_PLAY) centre(w / 2, G.vh / 2 + 34, "WALK. YOUR WEAPONS DO THE REST", C_i);
 }
 #include "doorview.h"
 static void cards(void) {
@@ -117,6 +117,11 @@ static void ending(void) {
     n = put_str(t, 0, 44, "BEST NIGHT "); put_num(t, n, 44, G.best); centre(G.vw / 2, y + 96, t, C_y);
     if (G.card_t > 40 && G.tick & 32) centre(G.vw / 2, y + 118, "AGAIN?", C_i);
 }
+static void pause_menu(void) {
+    const char *name[3] = {"GO ON", G.sound_off ? "SOUND: OFF" : "SOUND: ON", "LEAVE THE NIGHT"};
+    dim(); centre(G.vw / 2, G.vh / 2 - 48, "PAUSED", C_y);
+    for (int i = 0; i < 3; i++) { int x, y, w, h; pause_slot(i, &x, &y, &w, &h); panel(x, y, w, h, i == G.sel); centre(x + w / 2, y + 12, name[i], i == G.sel ? C_c : C_TT); }
+}
 static void title(void) {
     int s = G.vw < 236 ? S_wordmark2 : S_wordmark, y = G.vh / 5, base = G.vh - G.ib - 40, gap = 22, n = 9, len = n * gap;
     mid(s, 0, G.vw / 2, y + HH_FRAME[HH_FIRST[s]].h / 2 - 8 + (isin(G.tick) >> 11), D_RAW, 0);
@@ -153,7 +158,7 @@ const unsigned char *hh_frame(void) {
     case HH_CARDS: hud(); cards(); break;
     case HH_DOOR: doorstep(); break;
     case HH_GAME: behind_view(); break;
-    case HH_PAUSE: hud(); dim(); centre(G.vw / 2, G.vh / 2 - 20, "PAUSED", C_y); centre(G.vw / 2, G.vh / 2, G.by_touch ? "TAP TO GO ON" : "ENTER TO GO ON,  M FOR SOUND", C_i); break;
+    case HH_PAUSE: hud(); pause_menu(); break;
     default: ending(); break;
     }
     G.camx = cx; G.camy = cy;
