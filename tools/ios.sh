@@ -40,4 +40,5 @@ P
 xcrun actool "$W/Assets.xcassets" --compile "$A" --platform $SDK --minimum-deployment-target 15.0 --target-device iphone --target-device ipad --app-icon AppIcon --output-partial-info-plist $W/icon.plist --output-format human-readable-text --errors --warnings
 /usr/libexec/PlistBuddy -c "Merge $W/icon.plist" "$A/Info.plist"; plutil -convert binary1 "$A/Info.plist"; plutil -lint "$A/Info.plist" "$A/PrivacyInfo.xcprivacy"
 [ "$1" = sim ] && codesign --force -s - "$A"
+if [ "$1" != sim ]; then BUILD=$B sh tools/watch.sh "$W/watch" && mkdir -p "$A/Watch" && cp -R "$W/watch/HoHoHordeWatch.app" "$A/Watch/"; fi
 ls "$A"; lipo -archs "$A/HoHoHorde"; du -sh "$A" | cut -f1
