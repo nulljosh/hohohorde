@@ -1,7 +1,7 @@
 name: ios
 # The iPhone and iPad app: built for the store (not signed, the certificate stays on Joshua's Mac), then played on simulators.
 on:
-  push: { branches: [main], paths: ["core/**", "shells/ios/**", "shells/check.h", "tools/ios.sh", "tools/art.py", ".github/workflows/ios.yml"] }
+  push: { branches: [main], paths: ["core/**", "shells/ios/**", "shells/check.h", "tools/ios.sh", "tools/watch.sh", "shells/watch/**", "tools/art.py", ".github/workflows/ios.yml"] }
   workflow_dispatch: { inputs: { build: { description: "Build number", default: "1" } } }
 concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: read }
